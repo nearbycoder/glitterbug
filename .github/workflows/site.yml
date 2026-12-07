@@ -1,0 +1,66 @@
+# Publishes site/ to GitHub Pages, with the web build of the game (site/play/) and the trailer (site/trailer.mp4)
+# taken from the latest published release. Both are optional: the page says "coming soon" until they exist.
+# Set Settings → Pages → Source to "GitHub Actions" once.
+name: Publish the website
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/site.yml']
+  workflow_run:
+    workflows: ['Build the game']
+    types: [completed]
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  # A release runs on its tag, but only main may deploy to Pages, so start a run on main.
+  restart:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run site.yml -R "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    if: github.event_name != 'release' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Add the game
+        run: |
+          if gh release download -R "$GITHUB_REPOSITORY" -p Glitterbug-Web.zip; then
+            unzip -q Glitterbug-Web.zip -d site/play && rm Glitterbug-Web.zip
+          else
+            echo "::warning::No published release has Glitterbug-Web.zip yet, so the site has no play/ folder."
+          fi
+      - name: Add the trailer
+        run: |
+          # From the latest release, or from a release tagged "trailer" if you keep it separate.
+          gh release download -R "$GITHUB_REPOSITORY" -p trailer.mp4 -D site ||
+            gh release download trailer -R "$GITHUB_REPOSITORY" -p trailer.mp4 -D site ||
+            echo "::notice::No trailer.mp4 in a release yet. The page shows a placeholder."
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

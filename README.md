@@ -1,5 +1,99 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<p align="center">
+  <a href="https://nearbycoder.github.io/glitterbug/"><img src="site/img/card.jpg" alt="GLITTERBUG: a tiny planet, a big party, a lot of glitter" width="900"></a>
+</p>
 
-# Planet cleaner
+<p align="center">
+  <a href="https://nearbycoder.github.io/glitterbug/play/"><b>▶ Play free in your browser</b></a> ·
+  <a href="https://github.com/nearbycoder/glitterbug/releases/latest"><b>Download for Mac, Windows &amp; Linux</b></a> ·
+  <a href="https://nearbycoder.github.io/glitterbug/">Website</a>
+</p>
 
-Created in [T3 Code](https://t3.codes).
+The universe turned 13.8 billion and threw its birthday party on **Pompom**, a tiny pastel planet. The guests have gone. The glitter
+has not. You're a Temporary Glitter Remediation Technician for TidyCorp Galactic Janitorial, and your supervisor, a cheerful floating
+robot called **M.O.P.**, has handed you a toothbrush. **GLITTERBUG** is a free, first-person cozy cleaning game: sweep every plot,
+pack the glitter into jars, fire it at the Party Planet for cash, and build your way up to robot swarms and six-wheeled vacuums until
+the whole planet shines. No ads, no in-app purchases, no tracking.
+
+<p align="center">
+  <img src="site/img/shots/late_net-sm.webp" width="32%" alt="A robot network at Base">
+  <img src="site/img/shots/w_mb_sweep-sm.webp" width="32%" alt="Sweeping with the Mega Broom">
+  <img src="site/img/shots/late_night-sm.webp" width="32%" alt="Night on Pompom">
+</p>
+
+## Trailer
+
+**[Watch the trailer](https://nearbycoder.github.io/glitterbug/#trailer)** (95 s, also attached to every
+[release](https://github.com/nearbycoder/glitterbug/releases/latest) as `trailer.mp4`).
+
+## Features
+
+- **Sweep a whole planet.** 10,242 hex plots, about 940 m round. Each one blooms with flowers when it's clean.
+- **Tools and rides.** Toothbrush → Scrub Brush → brooms → Glitter Vac, then the Puff Scooter, Hoovercraft and Big Bertha.
+- **Robots and networks.** Bunbots, Glitterbugs, Sunflowers, Bulbs, Sifters (sequins, ×3) and Fusers (disco gems, ×7).
+  Buildings on neighbouring plots join up by themselves: no conveyors, nothing facing the wrong way.
+- **Things to find.** 120 lost balloon bunches with guest cards, 24 party wrecks, and 30 medals.
+- **Day and night.** Pompom spins every 8 minutes, and the glitter on the night side glows.
+- **An ending worth the shift**, then Encore mode. About 3 hours to 100%, or 4 at a relaxed pace.
+
+## Controls
+
+| Action | Keyboard & mouse | Controller |
+| --- | --- | --- |
+| Move, jump, run | WASD, Space, Shift | Left stick, A, click stick |
+| Sweep / place / drive | Left mouse | RT |
+| Pack jar / rotate build | Right mouse | LT |
+| Use / deliver / talk | E | X |
+| Throw jar | F | B |
+| Switch tool | 1–8, wheel | LB / RB |
+| Supply Locker | Tab | Y |
+| Map · Journal · Pause | M · J · Esc | View · D-pad up · Menu |
+
+Touch: left thumb walks, right thumb looks, the buttons sit under your right thumb, and anything that glows can be tapped.
+
+## Building from source
+
+- **Game:** open `game/` in **Unity 6000.3.29f1** (URP 17.3). *Glitterbug → Build Game Scene* rebuilds the scene from code, and
+  *Glitterbug → Build → Mac / Windows / Linux / Web* makes a build in `Builds/`. From the command line:
+  `Unity -batchmode -quit -projectPath game -executeMethod GB.EditorTools.Builder.Mac` (or `Windows`, `Linux`, `Web`).
+- **Models:** every model is made by a script for **Blender 5.3**: `blender -b --factory-startup -P art/blender/<file>.py`.
+  They export FBX straight into `game/Assets/Art/Models/`. See `art/blender/BRIEF.md`.
+- **Economy:** `tools/sim` plays the whole game offline to check the pacing: `cd tools/sim && uv run run.py --seeds 5`.
+  Findings are in `tools/sim/REPORT.md`.
+- **Audio:** `art/audio/` records voices, sound effects and music with ElevenLabs (needs `ELEVENLABS_API_KEY`). The music is not in
+  the repository (`game/Assets/Score/` is ignored), so a fresh clone builds without a soundtrack.
+- **Trailer:** `art/trailer/` makes the trailer end to end. `Film.cs` (in `Assets/Scripts/Dev`) films 26 shots inside the running
+  game with real motion blur and a log of the game's sounds; `voice.py`, `music.py` and `sfx.py` record the narrator, M.O.P., a
+  party guest, the score and the impacts with ElevenLabs (several takes each, the best picked with Whisper); `edit.py` cuts the
+  pictures and lettering to the bar of the music and `mix.py` mixes it all to -14 LUFS.
+- **Website:** `site/` is plain HTML, CSS and JS. `uv run art/site/media.py` remakes its images, fonts and icons from `art/shots/`.
+
+### Releases (GitHub Actions)
+
+`.github/workflows/build.yml` builds Mac, Windows, Linux and Web with GameCI when you push a `v*` tag and puts them in a draft
+release. It needs the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`
+([how to get them](https://game.ci/docs/github/activation)). Publishing the release runs `.github/workflows/site.yml`, which
+deploys `site/` to GitHub Pages with the web build in `play/` and `trailer.mp4` from the release.
+
+## Project layout
+
+```
+game/              Unity project: Assets/Scripts (Core, Player, World, UI, Audio, Dev), Assets/Editor (scene + build)
+art/blender/       Blender scripts that make every model
+art/audio/         voice, sound effect and music recording scripts
+art/trailer/       the trailer: ElevenLabs voice, music and effects, the edit and the mix
+art/ui/            icon and button generators
+art/shots/         screenshots from the game's screenshot tour
+art/site/media.py  makes the website's images, fonts and icon sprite
+tools/sim/         offline economy and pacing simulator
+site/              the website (GitHub Pages)
+docs/DESIGN.md     the game design
+```
+
+## Credits and licences
+
+Made by nearbycoder with Unity and Blender. Voices, sound effects and music made with ElevenLabs.
+Icons: [Phosphor](https://phosphoricons.com) (MIT, `docs/licenses/Phosphor-MIT.txt`).
+Fonts: [Fredoka](https://github.com/hafontia/Fredoka-One) and [Nunito](https://github.com/googlefonts/nunito)
+(SIL Open Font License 1.1, `docs/licenses/`).
+
+The code and art in this repository are under the [MIT licence](LICENSE).

@@ -1,0 +1,46 @@
+# Unity
+game/[Ll]ibrary/
+game/[Tt]emp/
+game/[Oo]bj/
+game/[Ll]ogs/
+game/[Uu]ser[Ss]ettings/
+game/*.csproj
+game/*.sln
+game/*.slnx
+# Builds
+build/
+Builds/
+# The recorded soundtrack goes in the game, not in the repository (see art/audio/score.py)
+game/Assets/Score/
+game/Assets/Score.meta
+# Python / Blender
+__pycache__/
+*.blend1
+.DS_Store
+# The website gets these from the latest release
+site/play/
+site/trailer.mp4
+game/AgentScripts/
+.claude/skills/
+
+# Developer captures: only the screenshots the website is made from are kept (art/site/media.py)
+art/previews/
+art/shots/*
+!art/shots/ui/
+art/shots/ui/*
+!art/shots/end_5.png
+!art/shots/fx1.png
+!art/shots/glitter4.png
+!art/shots/late_bug.png
+!art/shots/late_garage.png
+!art/shots/late_net.png
+!art/shots/late_night.png
+!art/shots/mop1.png
+!art/shots/v_bertha_side.png
+!art/shots/v_hoover_side.png
+!art/shots/w_hb_sweep.png
+!art/shots/w_mb_sweep.png
+!art/shots/ui/key_locker_tools.png
+!art/shots/ui/key_build.png
+!art/shots/ui/key_journal_cards.png
+!art/shots/ui/title.png

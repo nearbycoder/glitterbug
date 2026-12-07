@@ -1,0 +1,94 @@
+# Builds GLITTERBUG for Mac, Windows, Linux and the web with GameCI, and puts the downloads in a draft GitHub Release.
+# To release a version:  git tag v1.0 && git push origin v1.0   then publish the draft release on GitHub.
+# Needs three repository secrets: UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD (see README.md).
+#
+# Note: the soundtrack (game/Assets/Score/) is not in the repository (ElevenLabs allows the music in the game, not as
+# loose files), so these builds have sound effects and voices but no music. A release built by hand with the
+# soundtrack and already published is never overwritten (see the last step).
+name: Build the game
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  licence:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Nothing was built. Add the Unity licence secrets described in the README."; fi
+
+  build:
+    needs: licence
+    if: needs.licence.outputs.ready == 'yes'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # name is also the build method in game/Assets/Editor/Builder.cs (GB.EditorTools.Builder.<name>)
+          - { name: Mac, target: StandaloneOSX }
+          - { name: Windows, target: StandaloneWindows64 }
+          - { name: Linux, target: StandaloneLinux64 }
+          - { name: Web, target: WebGL }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: game/Library
+          key: library-${{ matrix.target }}-${{ hashFiles('game/Assets/**', 'game/Packages/**', 'game/ProjectSettings/**') }}
+          restore-keys: library-${{ matrix.target }}-
+      - name: Make room for Unity
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: game-ci/unity-builder@v5
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: game
+          unityVersion: 6000.3.29f1
+          targetPlatform: ${{ matrix.target }}
+          # Builder writes to <repo>/Builds: Glitterbug.app, Windows/, Linux/ and Web/
+          buildMethod: GB.EditorTools.Builder.${{ matrix.name }}
+          versioning: None
+          allowDirtyBuild: true
+      - name: Pack
+        run: |
+          sudo chown -R "$USER" Builds && cd Builds && rm -rf ./*DoNotShip ./*/*DoNotShip
+          case ${{ matrix.name }} in
+            Mac) zip -qry Glitterbug-Mac.zip Glitterbug.app ;;
+            Windows) (cd Windows && zip -qr ../Glitterbug-Windows.zip .) ;;
+            Linux) tar -czf Glitterbug-Linux.tar.gz -C Linux . ;;
+            Web) (cd Web && zip -qr ../Glitterbug-Web.zip .) ;;
+          esac
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: Builds/Glitterbug-*
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - name: Put the downloads in a draft release
+        run: |
+          release=("$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY")
+          gh release view "${release[@]}" >/dev/null || gh release create "${release[@]}" --verify-tag --draft --generate-notes
+          # A release that is already out was built by hand, with the soundtrack. Leave it alone.
+          if [[ $(gh release view "${release[@]}" --json isDraft -q .isDraft) == true ]]; then
+            gh release upload "${release[@]}" --clobber Glitterbug-Mac.zip Glitterbug-Windows.zip Glitterbug-Linux.tar.gz Glitterbug-Web.zip
+          fi

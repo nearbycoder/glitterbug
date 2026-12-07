@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLITTERBUG · a free cozy cleaning game</title>
+<meta name="description" content="The universe threw its birthday party on Pompom, a tiny pastel planet, and left it buried in glitter. Sweep it, ship it, build robots and make it shine. Free, with no ads, for your browser, Mac, Windows and Linux.">
+<meta name="theme-color" content="#3b2858">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://nearbycoder.github.io/glitterbug/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GLITTERBUG">
+<meta property="og:title" content="GLITTERBUG · a tiny planet, a big party, a lot of glitter">
+<meta property="og:description" content="Sweep a whole planet clean, from toothbrush to six-wheeled mega vacuum. Free, no ads, in your browser or on Mac, Windows and Linux.">
+<meta property="og:url" content="https://nearbycoder.github.io/glitterbug/">
+<meta property="og:image" content="https://nearbycoder.github.io/glitterbug/img/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The GLITTERBUG logo over a pastel planet covered in pink and blue glitter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GLITTERBUG">
+<meta name="twitter:description" content="A tiny planet. A big party. A lot of glitter. A free cozy cleaning game.">
+<meta name="twitter:image" content="https://nearbycoder.github.io/glitterbug/img/card.jpg">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-64.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/Fredoka-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Nunito-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/hero.webp" as="image" type="image/webp" media="(min-width: 700px)">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar" id="bar">
+  <a class="mini" href="#top" aria-label="GLITTERBUG, back to top"><span>GLITTER</span><span>BUG</span></a>
+  <nav aria-label="Sections">
+    <a href="#trailer">Trailer</a>
+    <a href="#shift">The game</a>
+    <a href="#gallery">Screens</a>
+    <a href="#controls">Controls</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="btn btn-s" href="play/"><svg class="i"><use href="img/icons.svg#play"/></svg>Play free</a>
+</header>
+
+<div class="hero" id="top">
+  <picture class="hero-bg" aria-hidden="true">
+    <source media="(min-width: 700px)" srcset="img/hero.webp">
+    <img src="img/hero-sm.webp" alt="" width="1600" height="900" fetchpriority="high">
+  </picture>
+  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+  <div class="sparkles" aria-hidden="true">
+    <svg style="--x:8%;--y:22%;--s:26px;--d:0s"><use href="img/icons.svg#star-four"/></svg>
+    <svg style="--x:46%;--y:12%;--s:18px;--d:1.1s"><use href="img/icons.svg#star-four"/></svg>
+    <svg style="--x:88%;--y:18%;--s:30px;--d:.5s"><use href="img/icons.svg#star-four"/></svg>
+    <svg style="--x:62%;--y:66%;--s:16px;--d:1.7s"><use href="img/icons.svg#star-four"/></svg>
+    <svg style="--x:20%;--y:80%;--s:22px;--d:2.3s"><use href="img/icons.svg#star-four"/></svg>
+    <svg style="--x:94%;--y:74%;--s:20px;--d:.8s"><use href="img/icons.svg#star-four"/></svg>
+  </div>
+
+  <div class="hero-in">
+    <div class="hero-copy">
+      <h1 class="wordmark"><span class="w1">GLITTER</span><span class="w2">BUG</span></h1>
+      <p class="tag">A tiny planet. A big party. A lot of glitter.</p>
+      <p class="pitch">The universe turned 13.8 billion and threw its birthday party on Pompom. The guests have gone. The glitter has not. Grab your TidyCorp-issue toothbrush and sweep the whole planet clean.</p>
+      <div class="cta">
+        <a class="btn btn-xl" href="play/"><svg class="i"><use href="img/icons.svg#play"/></svg>Play free in your browser</a>
+        <div class="dl" aria-label="Downloads">
+          <a class="chip" data-os="mac" href="https://github.com/nearbycoder/glitterbug/releases/latest"><svg class="i"><use href="img/icons.svg#apple-logo"/></svg>Mac</a>
+          <a class="chip" data-os="win" href="https://github.com/nearbycoder/glitterbug/releases/latest"><svg class="i"><use href="img/icons.svg#windows-logo"/></svg>Windows</a>
+          <a class="chip" data-os="linux" href="https://github.com/nearbycoder/glitterbug/releases/latest"><svg class="i"><use href="img/icons.svg#linux-logo"/></svg>Linux</a>
+        </div>
+      </div>
+      <ul class="promise">
+        <li><svg class="i"><use href="img/icons.svg#heart"/></svg>Free</li>
+        <li><svg class="i"><use href="img/icons.svg#sparkle"/></svg>No ads or in-app purchases</li>
+        <li><svg class="i"><use href="img/icons.svg#game-controller"/></svg>Mouse, controller or touch</li>
+      </ul>
+    </div>
+
+    <figure class="mop-hero" aria-label="M.O.P., your supervisor">
+      <blockquote class="bubble" id="hero-say">Hold <kbd>Fire</kbd> to sweep. Your TidyCorp-issue toothbrush is small, but it believes in you.</blockquote>
+      <svg class="mop" viewBox="0 0 220 240" aria-hidden="true"><use href="#mop"/></svg>
+      <figcaption>M.O.P. · your supervisor</figcaption>
+    </figure>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 180 90 360 0 540 30 S 900 90 1080 40 S 1320 0 1440 30 V80 H0Z"/></svg>
+</div>
+
+<div class="ribbon-wrap"><div class="ribbon" aria-label="Pompom by the numbers">
+  <div class="ribbon-track">
+    <ul>
+      <li><b>10,242</b> hex plots</li><li><b>120</b> lost balloon bunches</li><li><b>24</b> party wrecks</li><li><b>30</b> medals</li>
+      <li><b>3</b> ride-on cleaners</li><li><b>1</b> very chatty robot</li><li><b>0</b> conveyor belts to untangle</li>
+    </ul>
+    <ul aria-hidden="true">
+      <li><b>10,242</b> hex plots</li><li><b>120</b> lost balloon bunches</li><li><b>24</b> party wrecks</li><li><b>30</b> medals</li>
+      <li><b>3</b> ride-on cleaners</li><li><b>1</b> very chatty robot</li><li><b>0</b> conveyor belts to untangle</li>
+    </ul>
+  </div>
+</div></div>
+
+<main id="main">
+
+<section class="trailer wrap" id="trailer" aria-labelledby="trailer-h">
+  <div class="head center">
+    <p class="kicker"><svg class="i"><use href="img/icons.svg#play"/></svg>Trailer</p>
+    <h2 id="trailer-h">Welcome to your new shift</h2>
+  </div>
+  <div class="tv reveal" id="tv">
+    <span class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="screen">
+      <video id="trailer-video" controls preload="none" playsinline poster="img/poster.jpg">
+        <source src="trailer.mp4" type="video/mp4">
+      </video>
+      <div class="soon">
+        <p class="soon-h">The trailer is still in the editing bay.</p>
+        <p>M.O.P. is choosing the music. While you wait, the game itself is one click away.</p>
+        <a class="btn" href="play/"><svg class="i"><use href="img/icons.svg#play"/></svg>Play it now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="shift" id="shift" aria-labelledby="shift-h">
+  <div class="wrap">
+    <div class="head center">
+      <p class="kicker"><svg class="i"><use href="img/icons.svg#broom"/></svg>The job</p>
+      <h2 id="shift-h">Sweep it. Jar it. Fire it into space.</h2>
+      <p class="lede">Every plot you clean blooms with flowers, so you can watch Pompom come back to life from orbit. Every jar you fire at the Party Planet pays. Every payday buys something better.</p>
+    </div>
+    <ol class="loop">
+      <li class="reveal" style="--c:var(--pink)"><span class="num">1</span><svg class="i"><use href="img/icons.svg#broom"/></svg><h3>Sweep</h3><p>Hold Fire and push. Each tool has its own bin, so swapping tools carries more.</p></li>
+      <li class="reveal" style="--c:var(--lilac)"><span class="num">2</span><svg class="i"><use href="img/icons.svg#package"/></svg><h3>Pack</h3><p>A full tool packs into a Glitter Jar that rides on your back rack.</p></li>
+      <li class="reveal" style="--c:var(--mint)"><span class="num">3</span><svg class="i"><use href="img/icons.svg#rocket-launch"/></svg><h3>Fire</h3><p>Feed the candy-striped cannon, or throw the jar in from range. Swish! That's a bonus.</p></li>
+      <li class="reveal" style="--c:var(--butter)"><span class="num">4</span><svg class="i"><use href="img/icons.svg#shopping-bag"/></svg><h3>Upgrade</h3><p>Spend your pay at the Supply Locker. TidyCorp encourages spending.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="feature wrap" aria-labelledby="f-tools">
+  <div class="pics reveal">
+    <button class="shot big" data-full="img/shots/v_bertha_side.webp" data-caption="Big Bertha: six wheels and one enormous appetite."><img src="img/shots/v_bertha_side-sm.webp" alt="Big Bertha, a chunky six-wheeled lilac and yellow vacuum truck, on a glittery hill" width="720" height="405" loading="lazy"></button>
+    <button class="shot small" data-full="img/shots/w_mb_sweep.webp" data-caption="The Mega Broom: bristles of spun candy floss."><img src="img/shots/w_mb_sweep-sm.webp" alt="A first-person view sweeping a wide pink broom through pastel glitter" width="720" height="405" loading="lazy"></button>
+  </div>
+  <div class="copy">
+    <p class="kicker" style="--k:var(--pink)"><svg class="i"><use href="img/icons.svg#truck"/></svg>Tools &amp; rides</p>
+    <h2 id="f-tools">From toothbrush to Big Bertha</h2>
+    <p>You start with a toothbrush. It believes in you. Work your way up through brushes and brooms to the Glitter Vac, then build a Garage and take the wheel.</p>
+    <ul class="tags">
+      <li>Scrub Brush</li><li>Hand Broom</li><li>Push Broom</li><li>Wide Broom</li><li>Mega Broom</li><li>Glitter Vac</li>
+    </ul>
+    <ul class="ticks">
+      <li><b>Puff Scooter</b> sweeps a lane as wide as a sofa.</li>
+      <li><b>Hoovercraft</b> floats over the dunes on a cushion of air.</li>
+      <li><b>Big Bertha</b> has six wheels and no sense of restraint.</li>
+      <li>Moon Boots, Spring Heels and a <b>Bubble Jetpack</b> for getting around a planet you can walk round in three minutes.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="feature flip wrap" aria-labelledby="f-bots">
+  <div class="pics reveal">
+    <button class="shot big" data-full="img/shots/late_net.webp" data-caption="A robot network at Base: hutches, Sunflowers, machines and a Launch Pad, linked by glowing tubes."><img src="img/shots/late_net-sm.webp" alt="A cluster of pastel buildings on hex plots, joined by glowing tubes, with flowers all around" width="720" height="405" loading="lazy"></button>
+    <button class="shot small" data-full="img/shots/ui_key_build.webp" data-caption="Build on any clean plot with the Hex Wrench."><img src="img/shots/ui_key_build-sm.webp" alt="The Hex Wrench build menu, listing the Bunbot Hutch, Launch Pad, Sunflower, Bulb, Sifter, Fuser and more" width="720" height="405" loading="lazy"></button>
+  </div>
+  <div class="copy">
+    <p class="kicker" style="--k:var(--mint-dark)"><svg class="i"><use href="img/icons.svg#rabbit"/></svg>Robots &amp; networks</p>
+    <h2 id="f-bots">Hire some help. It's cute.</h2>
+    <p>Buy the Hex Wrench and build on any clean plot. Buildings on neighbouring plots join up by themselves, with glowing tubes between them. No conveyors to place, nothing to face the wrong way.</p>
+    <ul class="ticks">
+      <li><b>Bunbots</b>, bunny robot vacuums, tidy the plots around their hutch.</li>
+      <li><b>Glitterbugs</b> fly out to dirty plots and lob their jars home. They can't get stuck.</li>
+      <li><b>Sunflowers</b> follow the sun and <b>Bulbs</b> save daylight for the night.</li>
+      <li><b>Sifters</b> spin glitter into sequins, and <b>Fusers</b> press disco gems. A <b>Launch Pad</b> sells it all.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="feature wrap" aria-labelledby="f-find">
+  <div class="pics reveal">
+    <button class="shot big" data-full="img/shots/glitter4.webp" data-caption="A present tied to a lost balloon bunch, drifting over the glitter."><img src="img/shots/glitter4-sm.webp" alt="A gift box on a bunch of balloons floating over pink and blue glitter fields" width="720" height="405" loading="lazy"></button>
+    <button class="shot small" data-full="img/shots/ui_key_journal_cards.webp" data-caption="The Journal: guest cards from the universe's birthday party."><img src="img/shots/ui_key_journal_cards-sm.webp" alt="The Journal screen with a grid of guest cards, some still to be found" width="720" height="405" loading="lazy"></button>
+  </div>
+  <div class="copy">
+    <p class="kicker" style="--k:var(--lilac-dark)"><svg class="i"><use href="img/icons.svg#balloon"/></svg>Explore &amp; collect</p>
+    <h2 id="f-find">The guests left a few things behind</h2>
+    <p>Party guests always tie their presents to balloons. Nobody knows why. Pompom is dotted with the evidence.</p>
+    <div class="stats">
+      <div><b>120</b><span>balloon bunches to pop, each with a guest card</span></div>
+      <div><b>24</b><span>crashed party floats from famous guests</span></div>
+      <div><b>30</b><span>medals, for playing, not for chores</span></div>
+    </div>
+    <p class="note"><svg class="i"><use href="img/icons.svg#moon-stars"/></svg>Pompom spins. Every eight minutes the night side turns deep violet, and the glitter there glows.</p>
+  </div>
+</section>
+
+<section class="mop-sec" aria-labelledby="mop-h">
+  <div class="wrap mop-grid">
+    <div class="mop-big reveal" aria-hidden="true">
+      <svg class="mop" viewBox="0 0 220 240"><use href="#mop"/></svg>
+      <span class="mop-shadow"></span>
+    </div>
+    <div>
+      <p class="kicker" style="--k:var(--pink-dark)"><svg class="i"><use href="img/icons.svg#sparkle"/></svg>Your supervisor</p>
+      <h2 id="mop-h">Meet M.O.P.</h2>
+      <p class="lede">Management Operations Protocol: a hovering cleaning robot with a screen for a face, a mop for hair and an opinion about everything.</p>
+      <figure class="quotes" id="quotes" aria-roledescription="carousel" aria-label="Things M.O.P. says">
+        <div class="quote-box" aria-live="polite">
+          <blockquote id="quote">Welcome to Pompom, Technician! I'm M.O.P., your supervisor. The universe had its birthday party here, and now look at it.</blockquote>
+        </div>
+        <div class="quote-ctl">
+          <button class="round" id="q-prev" aria-label="Previous line"><svg class="i"><use href="img/icons.svg#caret-left"/></svg></button>
+          <span class="dots" id="q-dots" aria-hidden="true"></span>
+          <button class="round" id="q-next" aria-label="Next line"><svg class="i"><use href="img/icons.svg#caret-right"/></svg></button>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="finale" id="finale" aria-labelledby="fin-h">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="wrap fin-grid">
+    <div class="copy">
+      <p class="kicker light"><svg class="i"><use href="img/icons.svg#disco-ball"/></svg>At 100%</p>
+      <h2 id="fin-h">Clean every last speck, and look up.</h2>
+      <p>We won't say what happens when the last plot blooms. We'll just say the Party Planet is watching, and it has been waiting for a reason to come back.</p>
+      <p>Afterwards there's <b>Encore</b>: keep playing on your shiny planet, or start a fresh shift for better pay.</p>
+    </div>
+    <div class="peek reveal" id="peek">
+      <img class="blur" src="img/shots/end_5-blur.webp" alt="A blurred glimpse of the ending" width="640" height="360" loading="lazy">
+      <button class="btn btn-ghost" id="peek-btn" aria-controls="peek"><svg class="i"><use href="img/icons.svg#eye"/></svg>Peek at the ending (spoiler)</button>
+    </div>
+  </div>
+</section>
+
+<section class="gallery wrap" id="gallery" aria-labelledby="gal-h">
+  <div class="head center">
+    <p class="kicker"><svg class="i"><use href="img/icons.svg#sparkle"/></svg>Screenshots</p>
+    <h2 id="gal-h">Postcards from Pompom</h2>
+  </div>
+  <div class="grid" id="grid">
+    <button class="shot wide" data-full="img/shots/late_net.webp" data-caption="Base in the afternoon, with a little robot network humming away."><img src="img/shots/late_net-sm.webp" alt="Pastel buildings linked by glowing tubes, among flowers" width="720" height="405" loading="lazy"></button>
+    <button class="shot" data-full="img/shots/late_night.webp" data-caption="Night on Pompom. See how the glitter glows?"><img src="img/shots/late_night-sm.webp" alt="The same network at night under a violet sky" width="720" height="405" loading="lazy"></button>
+    <button class="shot" data-full="img/shots/mop1.webp" data-caption="TidyCorp's dome at Base, with M.O.P. and the Glitter Cannon."><img src="img/shots/mop1-sm.webp" alt="A cream dome building with a TidyCorp sign, a small robot and a candy-striped cannon" width="720" height="405" loading="lazy"></button>
+    <button class="shot" data-full="img/shots/v_hoover_side.webp" data-caption="The Hoovercraft, parked on the glitter."><img src="img/shots/v_hoover_side-sm.webp" alt="A sky-blue hover vacuum with a glass bubble cockpit" width="720" height="405" loading="lazy"></button>
+    <button class="shot" data-full="img/shots/ui_key_locker_tools.webp" data-caption="The Supply Locker. New gear smell."><img src="img/shots/ui_key_locker_tools-sm.webp" alt="The Supply Locker shop screen listing brushes, brooms and the Glitter Vac" width="720" height="405" loading="lazy"></button>
+    <button class="shot wide r" data-full="img/shots/w_hb_sweep.webp" data-caption="The Hand Broom, leaving a clean stripe behind it."><img src="img/shots/w_hb_sweep-sm.webp" alt="A first-person view sweeping a yellow hand broom through glitter" width="720" height="405" loading="lazy"></button>
+    <button class="shot" data-full="img/shots/late_bug.webp" data-caption="A Glitterbug heads out to find a dirty plot."><img src="img/shots/late_bug-sm.webp" alt="A ladybug robot flying over the planet, with a ringed planet in the sky" width="720" height="405" loading="lazy"></button>
+    <button class="shot" data-full="img/shots/fx1.webp" data-caption="Sparkles, confetti and a balloon bunch on the horizon."><img src="img/shots/fx1-sm.webp" alt="A burst of sparkles over glitter, with balloons in the distance" width="720" height="405" loading="lazy"></button>
+    <button class="shot" data-full="img/shots/late_garage.webp" data-caption="The Garage, next door to a Bunbot Hutch."><img src="img/shots/late_garage-sm.webp" alt="A round garage with a striped door beside a little hutch with a carrot on top" width="720" height="405" loading="lazy"></button>
+    <button class="shot" data-full="img/shots/v_bertha_side.webp" data-caption="Big Bertha, out for a drive."><img src="img/shots/v_bertha_side-sm.webp" alt="A six-wheeled lilac and yellow vacuum truck" width="720" height="405" loading="lazy"></button>
+    <button class="shot" data-full="img/shots/glitter4.webp" data-caption="Pink and blue glitter, as far as the eye can see."><img src="img/shots/glitter4-sm.webp" alt="Rolling fields of pink and blue glitter with a present floating on balloons" width="720" height="405" loading="lazy"></button>
+    <button class="shot" data-full="img/shots/ui_title.webp" data-caption="The title screen."><img src="img/shots/ui_title-sm.webp" alt="The GLITTERBUG title screen" width="720" height="405" loading="lazy"></button>
+  </div>
+</section>
+
+<section class="controls wrap" id="controls" aria-labelledby="ctl-h">
+  <div class="head center">
+    <p class="kicker"><svg class="i"><use href="img/icons.svg#game-controller"/></svg>Controls</p>
+    <h2 id="ctl-h">Play it your way</h2>
+    <p class="lede">The game always shows the button for whatever you used last.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Input type">
+    <button role="tab" id="t-key" aria-controls="p-key" aria-selected="true"><svg class="i"><use href="img/icons.svg#keyboard"/></svg>Keyboard &amp; mouse</button>
+    <button role="tab" id="t-pad" aria-controls="p-pad" aria-selected="false" tabindex="-1"><svg class="i"><use href="img/icons.svg#game-controller"/></svg>Controller</button>
+    <button role="tab" id="t-touch" aria-controls="p-touch" aria-selected="false" tabindex="-1"><svg class="i"><use href="img/icons.svg#hand-tap"/></svg>Touch</button>
+  </div>
+  <div class="panel" role="tabpanel" id="p-key" aria-labelledby="t-key" tabindex="0">
+    <dl class="keys">
+      <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move</dd></div>
+      <div><dt><kbd class="wide">Space</kbd></dt><dd>Jump</dd></div>
+      <div><dt><kbd class="wide">Shift</kbd></dt><dd>Run</dd></div>
+      <div><dt><kbd class="wide">Left mouse</kbd></dt><dd>Sweep, place, drive</dd></div>
+      <div><dt><kbd class="wide">Right mouse</kbd></dt><dd>Pack a jar, rotate a build</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>Use, deliver, talk</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Throw a jar</dd></div>
+      <div><dt><kbd>1</kbd>–<kbd>8</kbd></dt><dd>Switch tool (or the wheel)</dd></div>
+      <div><dt><kbd class="wide">Tab</kbd></dt><dd>Supply Locker</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>Map</dd></div>
+      <div><dt><kbd>J</kbd></dt><dd>Journal: jobs, guests, wrecks, medals</dd></div>
+      <div><dt><kbd class="wide">Esc</kbd></dt><dd>Pause</dd></div>
+    </dl>
+  </div>
+  <div class="panel" role="tabpanel" id="p-pad" aria-labelledby="t-pad" tabindex="0" hidden>
+    <dl class="keys">
+      <div><dt><kbd class="wide">Left stick</kbd></dt><dd>Move (click to run)</dd></div>
+      <div><dt><kbd class="pad a">A</kbd></dt><dd>Jump</dd></div>
+      <div><dt><kbd>RT</kbd></dt><dd>Sweep, place, drive</dd></div>
+      <div><dt><kbd>LT</kbd></dt><dd>Pack a jar, rotate a build</dd></div>
+      <div><dt><kbd class="pad x">X</kbd></dt><dd>Use, deliver, talk</dd></div>
+      <div><dt><kbd class="pad b">B</kbd></dt><dd>Throw a jar</dd></div>
+      <div><dt><kbd>LB</kbd><kbd>RB</kbd></dt><dd>Switch tool</dd></div>
+      <div><dt><kbd class="pad y">Y</kbd></dt><dd>Supply Locker</dd></div>
+      <div><dt><kbd class="wide">View</kbd></dt><dd>Map</dd></div>
+      <div><dt><kbd class="wide">D-pad up</kbd></dt><dd>Journal</dd></div>
+      <div><dt><kbd class="wide">Menu</kbd></dt><dd>Pause</dd></div>
+    </dl>
+  </div>
+  <div class="panel" role="tabpanel" id="p-touch" aria-labelledby="t-touch" tabindex="0" hidden>
+    <dl class="keys touch">
+      <div><dt><span class="thumb">Left thumb</span></dt><dd>Walk anywhere on the left side of the screen</dd></div>
+      <div><dt><span class="thumb">Right thumb</span></dt><dd>Drag to look around</dd></div>
+      <div><dt><span class="thumb">Buttons</span></dt><dd>Sweep, jump, pack and throw sit right under your right thumb</dd></div>
+      <div><dt><span class="thumb">Tap</span></dt><dd>Anything that glows can simply be tapped</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="get" id="download" aria-labelledby="get-h">
+  <div class="wrap">
+    <div class="head center">
+      <p class="kicker"><svg class="i"><use href="img/icons.svg#download-simple"/></svg>Get it</p>
+      <h2 id="get-h">Clock in. It's free.</h2>
+      <p class="lede">No ads, no in-app purchases, no account. A full run to 100% takes about three to four hours, and then the party starts.</p>
+    </div>
+    <div class="plats">
+      <a class="plat web" href="play/"><svg class="i"><use href="img/icons.svg#play"/></svg><b>Browser</b><span>Play right now</span></a>
+      <a class="plat" data-os="mac" href="https://github.com/nearbycoder/glitterbug/releases/latest"><svg class="i"><use href="img/icons.svg#apple-logo"/></svg><b>Mac</b><span>Download</span></a>
+      <a class="plat" data-os="win" href="https://github.com/nearbycoder/glitterbug/releases/latest"><svg class="i"><use href="img/icons.svg#windows-logo"/></svg><b>Windows</b><span>Download</span></a>
+      <a class="plat" data-os="linux" href="https://github.com/nearbycoder/glitterbug/releases/latest"><svg class="i"><use href="img/icons.svg#linux-logo"/></svg><b>Linux</b><span>Download</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="faq wrap" id="faq" aria-labelledby="faq-h">
+  <div class="head center">
+    <p class="kicker"><svg class="i"><use href="img/icons.svg#sparkle"/></svg>FAQ</p>
+    <h2 id="faq-h">Questions from new hires</h2>
+  </div>
+  <div class="qs">
+    <details>
+      <summary>Is it really free?</summary>
+      <p>Yes. GLITTERBUG is free to play in your browser and free to download. There are no ads, no in-app purchases, no accounts and no tracking. TidyCorp pays you, not the other way round.</p>
+    </details>
+    <details>
+      <summary>What can I play it on?</summary>
+      <p>Any recent desktop browser (Chrome, Edge, Firefox or Safari), plus downloadable versions for macOS, Windows and Linux. It plays with a keyboard and mouse, an Xbox-style controller, or touch.</p>
+    </details>
+    <details>
+      <summary>Where is my game saved?</summary>
+      <p>On your own device, every so often and whenever you quit. The downloaded versions keep it in the game's folder in your user account. In the browser it lives in that browser's storage for this site, so clearing this site's data, or playing in a private window, starts you over.</p>
+    </details>
+    <details>
+      <summary>How long is a shift?</summary>
+      <p>About three hours to clean the whole planet if you play sharp, closer to four at a relaxed pace. After that you can keep playing, or start an Encore shift for better pay.</p>
+    </details>
+    <details>
+      <summary>My Mac says it can't check the app for malicious software.</summary>
+      <p>Control-click (or right-click) the app, choose <b>Open</b>, then choose <b>Open</b> again. You only need to do this the first time.</p>
+    </details>
+    <details>
+      <summary>Is the source code available?</summary>
+      <p>Yes, on <a href="https://github.com/nearbycoder/glitterbug">GitHub</a>, under the MIT licence. Every model is made by a Blender script, and the whole scene is built from code.</p>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <a class="mini big" href="#top" aria-label="GLITTERBUG, back to top"><span>GLITTER</span><span>BUG</span></a>
+      <p class="fine">TidyCorp Galactic Janitorial is an equal-opportunity employer of disposable technicians.</p>
+    </div>
+    <div>
+      <h3>Credits</h3>
+      <ul>
+        <li>Made by nearbycoder with <a href="https://unity.com">Unity</a> and <a href="https://www.blender.org">Blender</a></li>
+        <li>Voices, sound effects and music made with <a href="https://elevenlabs.io">ElevenLabs</a></li>
+        <li>Icons: <a href="https://phosphoricons.com">Phosphor</a> (MIT)</li>
+        <li>Fonts: <a href="https://github.com/hafontia/Fredoka-One">Fredoka</a> and <a href="https://github.com/googlefonts/nunito">Nunito</a> (<a href="fonts/Fredoka-OFL.txt">SIL OFL 1.1</a>)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Links</h3>
+      <ul>
+        <li><a href="play/">Play in your browser</a></li>
+        <li><a href="https://github.com/nearbycoder/glitterbug/releases/latest">Downloads</a></li>
+        <li><a href="https://github.com/nearbycoder/glitterbug">Source on GitHub</a></li>
+        <li><a href="support/">Support</a></li>
+        <li><a href="privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Screenshot viewer">
+  <figure>
+    <img id="lb-img" alt="">
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+  <button class="round lb-close" id="lb-close" aria-label="Close"><svg class="i"><use href="img/icons.svg#x"/></svg></button>
+  <button class="round lb-prev" id="lb-prev" aria-label="Previous screenshot"><svg class="i"><use href="img/icons.svg#caret-left"/></svg></button>
+  <button class="round lb-next" id="lb-next" aria-label="Next screenshot"><svg class="i"><use href="img/icons.svg#caret-right"/></svg></button>
+</dialog>
+
+<!-- M.O.P., drawn once and reused -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="mop-body"><circle cx="110" cy="138" r="64"/></clipPath>
+    <radialGradient id="mop-shine" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff7ec"/><stop offset="1" stop-color="#f1dcc8"/></radialGradient>
+    <symbol id="mop" viewBox="0 0 220 240">
+      <g class="mop-arm-l"><path d="M52 140 C 30 150 26 172 34 186" fill="none" stroke="#3b2858" stroke-width="13" stroke-linecap="round"/><path d="M52 140 C 30 150 26 172 34 186" fill="none" stroke="#b99cff" stroke-width="7" stroke-linecap="round"/><circle cx="34" cy="190" r="9" fill="#ff8fc7" stroke="#3b2858" stroke-width="4"/></g>
+      <g class="mop-arm-r"><path d="M168 140 C 190 150 194 172 186 186" fill="none" stroke="#3b2858" stroke-width="13" stroke-linecap="round"/><path d="M168 140 C 190 150 194 172 186 186" fill="none" stroke="#b99cff" stroke-width="7" stroke-linecap="round"/><circle cx="186" cy="190" r="9" fill="#ff8fc7" stroke="#3b2858" stroke-width="4"/></g>
+      <circle cx="110" cy="138" r="64" fill="url(#mop-shine)"/>
+      <g clip-path="url(#mop-body)"><rect x="40" y="150" width="140" height="26" fill="#76e6c4"/><rect x="40" y="174" width="140" height="5" fill="#2f9e85" opacity=".5"/></g>
+      <path d="M105 152 h10 l4 22 -9 9 -9 -9z" fill="#ff8fc7" stroke="#3b2858" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="110" cy="138" r="64" fill="none" stroke="#3b2858" stroke-width="5"/>
+      <rect x="70" y="98" width="80" height="54" rx="17" fill="#2a1c44" stroke="#b99cff" stroke-width="5"/>
+      <rect x="74" y="102" width="30" height="10" rx="5" fill="#fff" opacity=".12"/>
+      <g class="mop-eyes" fill="#76e6c4"><rect x="89" y="112" width="10" height="16" rx="5"/><rect x="121" y="112" width="10" height="16" rx="5"/></g>
+      <path class="mop-mouth" d="M97 134 q13 10 26 0" fill="none" stroke="#76e6c4" stroke-width="5" stroke-linecap="round"/>
+      <line x1="130" y1="66" x2="138" y2="36" stroke="#3b2858" stroke-width="5" stroke-linecap="round"/>
+      <circle class="mop-bulb" cx="139" cy="32" r="8" fill="#ffd86b" stroke="#3b2858" stroke-width="4"/>
+      <g class="mop-hair" stroke="#3b2858" stroke-width="4" stroke-linejoin="round">
+        <path d="M46 112 C 42 84 62 62 86 60 C 84 74 76 86 62 96 C 70 96 74 104 68 116 C 60 106 52 106 46 112Z" fill="#ff8fc7"/>
+        <path d="M174 112 C 178 84 158 62 134 60 C 136 74 144 86 158 96 C 150 96 146 104 152 116 C 160 106 168 106 174 112Z" fill="#ff8fc7"/>
+        <path d="M60 94 C 64 64 92 50 112 52 C 134 50 158 66 160 94 C 148 84 140 84 134 92 C 128 80 118 78 110 88 C 102 78 90 80 86 92 C 80 84 70 84 60 94Z" fill="#ff8fc7"/>
+        <path d="M88 60 C 96 48 110 44 118 50 C 112 54 108 60 108 66" fill="#ffb3da"/>
+      </g>
+      <ellipse class="mop-glow" cx="110" cy="226" rx="40" ry="7" fill="#76e6c4" opacity=".55"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script src="app.js" defer></script>
+</body>
+</html>

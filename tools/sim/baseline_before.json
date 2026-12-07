@@ -1,0 +1,15 @@
+{
+ "_note": "The tuning as it was before the tools/sim pass (2026-12-07). `uv run run.py --overrides baseline_before.json` replays it.",
+ "tool.pushbroom.cost": 520, "tool.widebroom.cost": 2600, "tool.megabroom.cost": 14000,
+ "tool.vac.cost": 60000, "tool.vac.halfW": 0.95, "tool.vac.cap": 260, "tool.wrench.cost": 380,
+ "up.rack.grow": 2.55, "up.bins.grow": 2.15, "up.width.grow": 2.6, "up.boots.grow": 2.4, "up.market.grow": 2.35,
+ "up.bounty.grow": 2.6, "up.bugwings.cost": 12000, "up.bugwings.grow": 2.5, "up.bugbrood.cost": 18000, "up.bugbrood.grow": 2.8,
+ "arr.bounty": [4, 7, 11, 16, 22, 30, 40],
+ "bld.hutch.cost": 650, "bld.pad.cost": 1100, "bld.sunflower.cost": 900, "bld.bulb.cost": 1600, "bld.sifter.cost": 5500,
+ "bld.fuser.cost": 26000, "bld.catcher.cost": 2200, "bld.hive.cost": 9000, "bld.garage.cost": 3800,
+ "veh.scooter.cost": 4500, "veh.scooter.cap": 90, "veh.hoover.speed": 12, "veh.hoover.cap": 300,
+ "veh.bertha.cost": 150000, "veh.bertha.speed": 8, "veh.bertha.cap": 1400,
+ "ach.balloon60.reward": 6000, "ach.balloon120.reward": 25000, "ach.wreck24.reward": 30000, "ach.stations.goal": 4,
+ "arr.balloon_cash": [60, 7, 25], "arr.wreck_cash": [400, 120],
+ "k.BunCap": 6, "k.sift_rate": 0.5, "k.fuse_rate": 0.35, "k.bulb_cap": 120
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>{{{ PRODUCT_NAME }}}</title>
+<link rel="icon" href="TemplateData/icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #2a1b45; overflow: hidden; overscroll-behavior: none; }
+  #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; background: #2a1b45; }
+  #load { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; color: #fff7ec;
+          font: 600 17px/1.4 ui-rounded, "Nunito", system-ui, sans-serif; background: radial-gradient(circle at 50% 38%, #8a6cc9, #3b2858 72%); transition: opacity .5s; text-align: center; padding: 20px; }
+  #load.done { opacity: 0; pointer-events: none; }
+  #load #logo { filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); animation: bob 3s ease-in-out infinite; }
+  #logo { display: flex; flex-direction: column; align-items: flex-start; rotate: -4deg; font: 900 clamp(48px, 11vw, 120px)/0.9 ui-rounded, "Nunito", system-ui, sans-serif; letter-spacing: 3px; }
+  #logo .l1 { color: #fff7ec; -webkit-text-stroke: 3px #3b2858; paint-order: stroke fill; text-shadow: 0 10px 0 #e0559c; }
+  #logo .l2 { color: #ff8fc7; -webkit-text-stroke: 3px #3b2858; paint-order: stroke fill; text-shadow: 0 10px 0 #3b2858; margin-left: 1.1em; font-size: 1.25em; }
+  #bar { width: min(420px, 72vw); height: 18px; border-radius: 9px; background: rgba(0,0,0,.35); overflow: hidden; border: 3px solid rgba(255,255,255,.14); }
+  #fill { height: 100%; width: 2%; border-radius: 9px; background: linear-gradient(#ffb3dc, #ff8fc7); transition: width .25s; }
+  #note { min-height: 1.4em; opacity: .85; }
+  #turn { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 30px; background: #2a1b45; color: #fff7ec; font: 700 22px/1.4 ui-rounded, "Nunito", system-ui, sans-serif; }
+  #pad { position: fixed; left: 50%; bottom: 6vh; translate: -50% 0; padding: 14px 24px; border-radius: 16px; background: #fff7ec; color: #3b2858; font: 700 22px/1.4 ui-rounded, "Nunito", system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.4); pointer-events: none; }
+  @media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) { #turn { display: grid; } }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { #load #logo { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="load"><div id="logo"><span class="l1">GLITTER</span><span class="l2">BUG</span></div><div id="bar"><div id="fill"></div></div><div id="note">Spilling 13.8 billion years of glitter</div></div>
+<div id="pad" hidden>To play with your controller, hold the Menu button and choose <b>Use game controls</b>.</div>
+<div id="turn">Turn your phone sideways to play.</div>
+<script>
+  const canvas = document.getElementById('unity-canvas'), load = document.getElementById('load'), fill = document.getElementById('fill'), note = document.getElementById('note');
+  const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform);
+  const xbox = /Xbox/.test(navigator.userAgent);
+  const gl = document.createElement('canvas').getContext('webgl2');
+  const config = {
+    dataUrl: 'Build/{{{ DATA_FILENAME }}}',
+    frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
+#if USE_THREADS
+    workerUrl: 'Build/{{{ WORKER_FILENAME }}}',
+#endif
+#if USE_WASM
+    codeUrl: 'Build/{{{ CODE_FILENAME }}}',
+#endif
+    streamingAssetsUrl: 'StreamingAssets', companyName: {{{ JSON.stringify(COMPANY_NAME) }}}, productName: {{{ JSON.stringify(PRODUCT_NAME) }}}, productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+    autoSyncPersistentDataPath: true,
+    disabledCanvasEvents: xbox ? ['dragstart'] : ['contextmenu', 'dragstart'], // Edge on Xbox keeps its controller switch in the pop-up menu
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, xbox ? 1 : phone ? 2 : 1.75),
+    showBanner: (m, t) => { if (t === 'error') fail(m); else console.warn(m); },
+  };
+  function fail(m) { note.textContent = m || 'The game could not start in this browser. The desktop version is a free download.'; fill.style.background = '#857a90'; }
+  if (!gl) fail('This browser does not support WebGL 2, which the game needs. Try a current version of Chrome, Edge, Firefox or Safari.');
+  else {
+    const s = document.createElement('script');
+    s.src = 'Build/{{{ LOADER_FILENAME }}}';
+    s.onload = () => createUnityInstance(canvas, config, p => { fill.style.width = Math.max(2, p * 100) + '%'; if (p > .89) note.textContent = 'Almost there'; })
+      .then(u => { window.game = u; load.classList.add('done'); canvas.focus(); setTimeout(() => load.remove(), 700); }).catch(e => fail(String(e)));
+    s.onerror = () => fail('The game files could not be loaded. Check your connection and try again.');
+    document.body.appendChild(s);
+  }
+  // keep Tab, space and the arrow keys for the game, and take the keyboard back after a click
+  addEventListener('keydown', e => { if (['Tab', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault(); });
+  canvas.addEventListener('pointerdown', () => canvas.focus());
+  if (xbox) {
+    // Edge on Xbox starts with the controller moving a pointer.
+    navigator.gamepadInputEmulation = 'gamepad';
+    const tip = document.getElementById('pad');
+    let moved = 0;
+    tip.hidden = false;
+    addEventListener('pointermove', () => { moved = performance.now(); tip.hidden = false; });
+    setInterval(() => {
+      const used = [...navigator.getGamepads()].some(g => g && (g.buttons.some(b => b.pressed) || g.axes.some(a => Math.abs(a) > .4)));
+      if (used && performance.now() - moved > 400) tip.hidden = true;
+    }, 100);
+  }
+</script>
+</body>
+</html>
