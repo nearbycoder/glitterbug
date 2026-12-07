@@ -655,14 +655,19 @@ namespace GB
         {
             layer.schedule.Execute(() =>
             {
-                if (!In.PadOrKeys) return;
-                VisualElement first = null;
-                layer.Query(null, "nav").ForEach(e =>
-                {
-                    if (first == null && Usable(e) && !e.ClassListContains("xbtn") && !e.ClassListContains("tab")) first = e;
-                });
-                if (first != null) Select(first);
+                if (!In.PadOrKeys || sel != null && Usable(sel)) return;
+                if (First() is VisualElement first) Select(first);
             }).StartingIn(20);
+        }
+        /// The button a controller lands on first: the top one that isn't a close button or a tab.
+        VisualElement First()
+        {
+            VisualElement first = null;
+            layer.Query(null, "nav").ForEach(e =>
+            {
+                if (first == null && Usable(e) && !e.ClassListContains("xbtn") && !e.ClassListContains("tab")) first = e;
+            });
+            return first;
         }
         void Select(VisualElement e)
         {
@@ -742,7 +747,12 @@ namespace GB
                     }
                 }
             }
-            if (In.Submit && sel != null && Usable(sel)) (sel.userData as Nav)?.act?.Invoke();
+            if (In.Submit)
+            {
+                // the first press on a controller picked up mid-menu presses the top button rather than doing nothing
+                if (sel == null || !Usable(sel)) { if (First() is VisualElement f) Select(f); else return; }
+                (sel.userData as Nav)?.act?.Invoke();
+            }
         }
     }
 }

@@ -86,6 +86,8 @@ namespace GB
             foreach (var l in tokens) l.Set(In.Say((string)l.userData));
             Fit();
             dirty = true;
+            // picking up a controller with a menu open highlights a button straight away
+            if (screen != null && In.PadOrKeys) Focus();
         }
         void OnUnplugged()
         {

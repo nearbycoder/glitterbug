@@ -30,7 +30,6 @@ Shader "GB/Ground"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #include "GBLighting.hlsl"
             TEXTURE2D(_GB_Glitter); SAMPLER(sampler_GB_Glitter);
             TEXTURE2D(_GB_Frac); SAMPLER(sampler_GB_Frac);

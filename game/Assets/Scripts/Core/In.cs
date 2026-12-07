@@ -48,6 +48,8 @@ namespace GB
         }
         static void Plug(InputDevice d, InputDeviceChange c)
         {
+            if ((d is Gamepad || d is Joystick) && (c == InputDeviceChange.Added || c == InputDeviceChange.Removed))
+                Debug.Log($"[input] {(c == InputDeviceChange.Added ? "connected" : "disconnected")}: {Describe(d)}");
             if (!(d is Gamepad)) return;
             if (c == InputDeviceChange.Added || c == InputDeviceChange.Reconnected || c == InputDeviceChange.Enabled)
                 Pick(Device.Pad);
@@ -59,6 +61,7 @@ namespace GB
                 Unplugged?.Invoke();
             }
         }
+        static string Describe(InputDevice d) => $"{d.description.product} ({d.layout}{(d is Gamepad ? "" : ", not a recognised gamepad")})";
         public static void Pick(Device d)
         {
             if (Device == d) return;
@@ -77,6 +80,11 @@ namespace GB
             {
                 ready = true;
                 InputSystem.onDeviceChange += Plug;
+                // A browser counts clicking its address bar as leaving the game. A controller should keep working regardless.
+                if (Application.platform == RuntimePlatform.WebGLPlayer)
+                    InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                foreach (var d in InputSystem.devices)
+                    if (d is Gamepad || d is Joystick) Debug.Log($"[input] found: {Describe(d)}");
                 if (G != null && !Bot) Pick(Device.Pad);
             }
             RumbleTick();

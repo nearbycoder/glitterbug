@@ -74,6 +74,22 @@ release. It needs the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNI
 ([how to get them](https://game.ci/docs/github/activation)). Publishing the release runs `.github/workflows/site.yml`, which
 deploys `site/` to GitHub Pages with the web build in `play/` and `trailer.mp4` from the release.
 
+### Sign the Mac version
+
+Macs only open downloaded apps without a fuss when they are signed with a Developer ID and notarized by Apple. You need a
+**Developer ID Application** certificate, the Xcode command-line tools and [uv](https://docs.astral.sh/uv/). Build the app (or
+extract `Glitterbug-Mac-unsigned.tar` from the draft release), then run:
+
+```sh
+export MAC_SIGN_IDENTITY='Developer ID Application: Your Name (TEAMID)'
+bash macos/release.sh Builds/Glitterbug.app build/release --keychain-profile YOUR_PROFILE
+```
+
+It signs every piece of native code from the inside out with the hardened runtime, has Apple notarize the app, then builds
+**Glitterbug-Mac.dmg**, the drag-to-install window (Pompom as a mirror ball, and a neon sign pointing at Applications), and
+notarizes that too. `--keychain-profile` is the Apple sign-in you saved with `xcrun notarytool store-credentials`. The window's
+backdrop is rendered by `art/installer/disco.py` and the app icon by `art/installer/icon.py` (both Blender 5.3, Cycles/EEVEE).
+
 ## Project layout
 
 ```
@@ -81,6 +97,8 @@ game/              Unity project: Assets/Scripts (Core, Player, World, UI, Audio
 art/blender/       Blender scripts that make every model
 art/audio/         voice, sound effect and music recording scripts
 art/trailer/       the trailer: ElevenLabs voice, music and effects, the edit and the mix
+art/installer/     Blender renders for the Mac installer window and the app icon
+macos/             Mac signing, notarizing and the .dmg installer
 art/ui/            icon and button generators
 art/shots/         screenshots from the game's screenshot tour
 art/site/media.py  makes the website's images, fonts and icon sprite

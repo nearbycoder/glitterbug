@@ -64,9 +64,10 @@ jobs:
         run: |
           sudo chown -R "$USER" Builds && cd Builds && rm -rf ./*DoNotShip ./*/*DoNotShip
           case ${{ matrix.name }} in
-            Mac) zip -qry Glitterbug-Mac.zip Glitterbug.app ;;
+            # Apple only runs signed, notarized apps without a fuss: sign this one with macos/release.sh (see the README)
+            Mac) tar -cf Glitterbug-Mac-unsigned.tar Glitterbug.app ;;
             Windows) (cd Windows && zip -qr ../Glitterbug-Windows.zip .) ;;
-            Linux) tar -czf Glitterbug-Linux.tar.gz -C Linux . ;;
+            Linux) tar -czf Glitterbug-Linux.tar.gz --transform 's,^Linux,Glitterbug,' Linux ;;
             Web) (cd Web && zip -qr ../Glitterbug-Web.zip .) ;;
           esac
       - uses: actions/upload-artifact@v7
@@ -90,5 +91,5 @@ jobs:
           gh release view "${release[@]}" >/dev/null || gh release create "${release[@]}" --verify-tag --draft --generate-notes
           # A release that is already out was built by hand, with the soundtrack. Leave it alone.
           if [[ $(gh release view "${release[@]}" --json isDraft -q .isDraft) == true ]]; then
-            gh release upload "${release[@]}" --clobber Glitterbug-Mac.zip Glitterbug-Windows.zip Glitterbug-Linux.tar.gz Glitterbug-Web.zip
+            gh release upload "${release[@]}" --clobber Glitterbug-Mac-unsigned.tar Glitterbug-Windows.zip Glitterbug-Linux.tar.gz Glitterbug-Web.zip
           fi

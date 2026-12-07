@@ -101,29 +101,14 @@ social.save(f'{IMG}/card.jpg', quality=86, optimize=True, progressive=True)
 card('late_garage', (1600, 900), 760, (80, 90)).save(f'{IMG}/poster.jpg', quality=82, optimize=True, progressive=True)
 
 
-# ---------------- app icons: a bubblegum tile with a cream sparkle ----------------
+# ---------------- app icons: the 3D bubblegum tile rendered by art/installer/icon.py ----------------
 def icon(px):
-    s = 4  # draw big, shrink for smooth edges
-    n = px * s
-    im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    r = n * .24
-    d.rounded_rectangle((0, 0, n - 1, n - 1), r, fill=PLUM)
-    d.rounded_rectangle((n * .05, n * .05, n * .95, n * .89), r * .8, fill=PINK_DARK)
-    d.rounded_rectangle((n * .05, n * .05, n * .95, n * .84), r * .8, fill=PINK)
-
-    def star(cx, cy, R, k, col):
-        pts = []
-        for i in range(8):
-            import math
-            a = math.pi / 4 * i - math.pi / 2
-            rr = R if i % 2 == 0 else R * k
-            pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
-        d.polygon(pts, fill=col)
-    star(n * .47, n * .47, n * .33, .3, PLUM)
-    star(n * .47, n * .45, n * .29, .27, CREAM)
-    star(n * .76, n * .24, n * .1, .32, (255, 216, 107))
-    return im.resize((px, px), Image.LANCZOS)
+    im = Image.open(f'{ROOT}/macos/art/icon.png').convert('RGBA')
+    im = im.crop(im.getbbox())
+    pad = int(im.width * .03)
+    sq = Image.new('RGBA', (im.width + 2 * pad, im.width + 2 * pad))
+    sq.alpha_composite(im, (pad, (sq.height - im.height) // 2))
+    return sq.resize((px, px), Image.LANCZOS)
 
 
 icon(180).save(f'{IMG}/icon-180.png', optimize=True)
