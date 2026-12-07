@@ -122,6 +122,8 @@ namespace GB
             float drop = (1 - EaseOut(swap)) * .6f;
             Vector3 grip, axis, front;
             float len = headLocal.magnitude;
+            bool brush = def.id == "toothbrush";
+            float reachOut = 0; // how far a short tool is down on the ground, working (0 carried, 1 scrubbing)
             if (def.build)
             {
                 // the wrench is held up like a ray gun, aimed where you look
@@ -140,8 +142,13 @@ namespace GB
                 // (a long pole pushes the grip back past the hand, off the bottom of the screen, which reads fine)
                 var hand = cam.position + right * .24f - up * (.5f + drop) + fwd * .6f + up * bob + fwd * sw * .05f;
                 grip = target + (hand - target).normalized * Mathf.Max(.3f, len);
-                // short tools are held upright in the fist, bristles down, scrubbing
-                if (!pole) grip = target + (up * .85f - fwd * .35f + right * .15f).normalized * Mathf.Max(.15f, len) + up * bob;
+                // short tools are held upright in the fist, bristles down, scrubbing. A toothbrush's bristles stick out sideways
+                // from the handle, so it lies almost flat instead, the handle sloping back up to the hand.
+                if (!pole)
+                {
+                    var slope = brush ? up * .38f - fwd * .9f + right * .28f : up * .85f - fwd * .35f + right * .15f;
+                    grip = target + slope.normalized * Mathf.Max(.15f, len) + up * bob;
+                }
                 axis = (grip - target).normalized;
                 // pole tools always rest on the ground ahead, like a real broom. Short tools are carried up in view, and reach
                 // down to the ground while you sweep, but only as far as you can still see them: looking ahead, they scrub
@@ -153,6 +160,7 @@ namespace GB
                     var vp = p.cam.WorldToViewportPoint(target + up * .1f);
                     w *= Mathf.Clamp01(Mathf.InverseLerp(-.05f, .2f, vp.y));
                 }
+                if (!pole) reachOut = w;
                 float scrub = pole ? 0 : Mathf.Clamp01(work - w) * Mathf.Sin(swing * 1.3f) * t.sweepAmt;
                 var restGrip = cam.position + cam.right * (.29f + scrub * .05f) - cam.up * (.37f + drop) + cam.forward * (.62f + scrub * .04f) + cam.up * bob;
                 var restAxis = (cam.up * (.35f - Mathf.Clamp01(work - w) * .25f) - cam.forward + cam.right * .12f).normalized;
@@ -164,13 +172,18 @@ namespace GB
             }
             // lift the tool aside while aiming a throw
             grip += (right * .25f - up * .25f) * lift;
-            // the head faces Blender -Y, which is Unity +Z: point it forward. A toothbrush's bristles stick out sideways from the
-            // handle, so it is turned over in the fist: bristles down while carried, and towards the ground while scrubbing.
-            if (def.id == "toothbrush") front = -front;
+            // the head faces Blender -Y, which is Unity +Z: point it forward. A toothbrush's bristles point that way too, so aim
+            // them down: at the bottom of the screen while carried, and flat onto the glitter while scrubbing.
+            if (brush)
+            {
+                var down = Vector3.ProjectOnPlane(-Vector3.Lerp(cam.up, up, reachOut), axis);
+                if (down.sqrMagnitude > 1e-4f) front = down.normalized;
+            }
             var rot = Quaternion.LookRotation(front, axis);
             tool.transform.SetPositionAndRotation(grip, rot);
             // arms: the right hand at the grip, the left at GripL (hidden on one-handed tools)
-            var elbowR = cam.position + cam.right * .36f - cam.up * .7f - cam.forward * .05f;
+            // reaching down to scrub, the elbow goes forward with the hand, so the arm bends rather than stretching
+            var elbowR = cam.position + cam.right * .36f - cam.up * .7f - cam.forward * .05f + (fwd * .45f - up * .2f) * reachOut;
             var elbowL = cam.position - cam.right * .3f - cam.up * .7f - cam.forward * .02f;
             Arm(armR, grip, axis, elbowR);
             var gl = tool.transform.TransformPoint(gripLLocal);

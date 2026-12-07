@@ -1,6 +1,8 @@
 """Renders the 3D app icon: a glossy bubblegum tile with a mirror ball on it, on a transparent background.
 
-  blender -b --factory-startup -P art/installer/icon.py          writes macos/art/icon.png (then copy it to game/Assets/Art/AppIcon.png)"""
+  blender -b --factory-startup -P art/installer/icon.py          writes macos/art/icon.png (then copy it to game/Assets/Art/AppIcon.png)
+  LAYER=ball blender -b --factory-startup -P art/installer/icon.py   writes macos/art/icon-ball.png, the mirror ball alone: the
+                                                                     foreground of the macOS 26 icon (macos/Glitterbug.icon)"""
 import bpy, math, os, sys
 from mathutils import Vector
 
@@ -162,6 +164,11 @@ def app_icon():
     camera((0, -.05, 0), 12, 2.62, 12)
     sc.render.resolution_x = sc.render.resolution_y = 1024
     sc.render.filepath = os.path.join(OUT, 'icon.png')
+    if os.environ.get('LAYER') == 'ball':
+        # just the ball, from the same angle, for macOS to set on its own glassy tile
+        tile.hide_render = True
+        camera((x, y, r), 12, r * 2 / .62, 12)
+        sc.render.filepath = os.path.join(OUT, 'icon-ball.png')
     bpy.ops.render.render(write_still=True)
 
 

@@ -35,6 +35,13 @@ notarize() {
 # ditto keeps the bundle's symlinks, permissions and extended attributes intact
 ditto "$source_app" "$app"
 xattr -cr "$app"
+# macOS 26 and later only show an app icon full size when it comes from an asset catalog; a plain .icns is shrunk onto a
+# grey tile. Compile macos/Glitterbug.icon (Icon Composer's format, needs Xcode 26+) into Assets.car, with a matching
+# Glitterbug.icns that older macOS versions and the disk image use.
+xcrun actool "$scripts/Glitterbug.icon" --compile "$app/Contents/Resources" --app-icon Glitterbug --platform macosx \
+  --target-device mac --minimum-deployment-target 12.0 --output-partial-info-plist "$work/icon.plist" > /dev/null
+plutil -replace CFBundleIconFile -string Glitterbug "$app/Contents/Info.plist"
+plutil -replace CFBundleIconName -string Glitterbug "$app/Contents/Info.plist"
 python3 "$scripts/sign_app.py" "$app" "$MAC_SIGN_IDENTITY"
 if [[ $# -gt 0 ]]; then
   ditto -c -k --keepParent "$app" "$work/game.zip"

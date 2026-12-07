@@ -21,7 +21,8 @@ namespace GB
         double rateAcc;
         float rateT, saveT, achT;
         public static string TestDir;
-        public static string Dir => TestDir ?? Application.persistentDataPath;
+        // the editor keeps its own save, so playing or testing in Unity never touches the shift in the built game
+        public static string Dir => TestDir ?? (Application.isEditor ? Path.Combine(Application.persistentDataPath, "Editor") : Application.persistentDataPath);
         public static string SaveFile => Path.Combine(Dir, "shift.json");
         static string GlitterFile => Path.Combine(Dir, "glitter.bin");
         public static bool HasSave => File.Exists(SaveFile) && File.Exists(GlitterFile);

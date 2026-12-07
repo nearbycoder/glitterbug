@@ -77,7 +77,7 @@ deploys `site/` to GitHub Pages with the web build in `play/` and `trailer.mp4` 
 ### Sign the Mac version
 
 Macs only open downloaded apps without a fuss when they are signed with a Developer ID and notarized by Apple. You need a
-**Developer ID Application** certificate, the Xcode command-line tools and [uv](https://docs.astral.sh/uv/). Build the app (or
+**Developer ID Application** certificate, Xcode 26 or later (for the macOS 26 app icon) and [uv](https://docs.astral.sh/uv/). Build the app (or
 extract `Glitterbug-Mac-unsigned.tar` from the draft release), then run:
 
 ```sh
@@ -98,7 +98,7 @@ art/blender/       Blender scripts that make every model
 art/audio/         voice, sound effect and music recording scripts
 art/trailer/       the trailer: ElevenLabs voice, music and effects, the edit and the mix
 art/installer/     Blender renders for the Mac installer window and the app icon
-macos/             Mac signing, notarizing and the .dmg installer
+macos/             Mac signing, notarizing, the .dmg installer and the macOS 26 icon (Glitterbug.icon)
 art/ui/            icon and button generators
 art/shots/         screenshots from the game's screenshot tour
 art/site/media.py  makes the website's images, fonts and icon sprite
