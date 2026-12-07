@@ -23,8 +23,8 @@ def font(name, size): return ImageFont.truetype(str(FONTS / name), size)
 
 def plate(d, x, y, w, h=30):
     """A label holder, so the names under the icons read in light and dark mode."""
-    d.rounded_rectangle([2 * (x - w / 2) - 5, 2 * (y - h / 2) - 5, 2 * (x + w / 2) + 5, 2 * (y + h / 2) + 5], 34, fill=(255, 120, 196))
-    d.rounded_rectangle([2 * (x - w / 2), 2 * (y - h / 2), 2 * (x + w / 2), 2 * (y + h / 2)], 30, fill=CREAM)
+    d.rounded_rectangle([2 * (x - w / 2) - 3, 2 * (y - h / 2) - 3, 2 * (x + w / 2) + 3, 2 * (y + h / 2) + 3], 30, fill=(150, 110, 190))
+    d.rounded_rectangle([2 * (x - w / 2), 2 * (y - h / 2), 2 * (x + w / 2), 2 * (y + h / 2)], 27, fill=(222, 210, 238))
 
 
 def neon(size, draw, colour, core=(255, 246, 252), width=1.0):
@@ -32,15 +32,15 @@ def neon(size, draw, colour, core=(255, 246, 252), width=1.0):
     W, H = size
     tube = Image.new('RGBA', size); draw(ImageDraw.Draw(tube), (*colour, 255), int(9 * width))
     out = Image.new('RGBA', size)
-    glow = tube.filter(ImageFilter.GaussianBlur(22)); out.alpha_composite(glow); out.alpha_composite(glow)
+    glow = tube.filter(ImageFilter.GaussianBlur(20)); out.alpha_composite(glow)
     out.alpha_composite(tube.filter(ImageFilter.GaussianBlur(5)))
     out.alpha_composite(tube)
-    hot = Image.new('RGBA', size); draw(ImageDraw.Draw(hot), (*core, 255), max(2, int(3.5 * width)))
+    hot = Image.new('RGBA', size); draw(ImageDraw.Draw(hot), (*core, 200), max(2, int(3 * width)))
     out.alpha_composite(hot.filter(ImageFilter.GaussianBlur(.8)))
     return out
 
 
-def bloom(im, threshold=246, radius=18, amount=.3):
+def bloom(im, threshold=236, radius=16, amount=.22):
     """Lets the brightest bits (stars, neon, mirror glints) bleed light, as a camera would."""
     lum = im.convert('L').point(lambda v: 255 if v > threshold else 0)
     bright = Image.composite(im, Image.new('RGBA', im.size, (0, 0, 0, 255)), lum)
@@ -54,10 +54,10 @@ def picture():
     im = bloom(im)
 
     # the neon sign between the two icons: SWEEP IT IN, and an arrow from the game into the folder
-    f = font('Fredoka-SemiBold.ttf', 76)
+    f = font('Fredoka-SemiBold.ttf', 64)
     def words(d, fill, w):
         d.text((W / 2, 2 * GAME[1] - 70), 'sweep it in', font=f, anchor='mm', fill=(0, 0, 0, 0), stroke_width=w // 3, stroke_fill=fill)
-    im.alpha_composite(neon((W, H), words, (255, 92, 184)))
+    im.alpha_composite(neon((W, H), words, (236, 96, 178), width=.8))
     x0, x1, y = 2 * GAME[0] + 140, 2 * FOLDER[0] - 140, 2 * GAME[1] + 26
     def arrow(d, fill, w):
         n = 9
@@ -65,11 +65,11 @@ def picture():
             a, b = x0 + (x1 - x0 - 40) * i / n, x0 + (x1 - x0 - 40) * (i + .55) / n
             d.line([(a, y), (b, y)], fill=fill, width=w)
         d.line([(x1 - 46, y - 30), (x1, y), (x1 - 46, y + 30)], fill=fill, width=w, joint='curve')
-    im.alpha_composite(neon((W, H), arrow, (110, 236, 255), width=.9))
+    im.alpha_composite(neon((W, H), arrow, (96, 214, 236), width=.7))
 
     d = ImageDraw.Draw(im)
-    plate(d, GAME[0], GAME[1] + 75, 128, 26)
-    plate(d, FOLDER[0], FOLDER[1] + 75, 128, 26)
+    plate(d, GAME[0], GAME[1] + 74, 112, 22)
+    plate(d, FOLDER[0], FOLDER[1] + 74, 112, 22)
     return im.convert('RGB')
 
 

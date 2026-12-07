@@ -88,7 +88,7 @@ bash macos/release.sh Builds/Glitterbug.app build/release --keychain-profile YOU
 It signs every piece of native code from the inside out with the hardened runtime, has Apple notarize the app, then builds
 **Glitterbug-Mac.dmg**, the drag-to-install window (Pompom as a mirror ball, and a neon sign pointing at Applications), and
 notarizes that too. `--keychain-profile` is the Apple sign-in you saved with `xcrun notarytool store-credentials`. The window's
-backdrop is rendered by `art/installer/disco.py` and the app icon by `art/installer/icon.py` (both Blender 5.3, Cycles/EEVEE).
+backdrop is rendered by `art/installer/disco.py` and the app icon by `art/installer/icon.py` (both Blender 5.3 with Cycles; the icon reuses the backdrop's mirror ball).
 
 ## Project layout
 

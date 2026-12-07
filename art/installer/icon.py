@@ -1,4 +1,4 @@
-"""Renders the 3D app icon: a glossy bubblegum tile with a cream sparkle, on a transparent background.
+"""Renders the 3D app icon: a glossy bubblegum tile with a mirror ball on it, on a transparent background.
 
   blender -b --factory-startup -P art/installer/icon.py          writes macos/art/icon.png (then copy it to game/Assets/Art/AppIcon.png)"""
 import bpy, math, os, sys
@@ -8,6 +8,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'art', 'blender'))
 from common import srgb  # noqa: E402
+sys.path.insert(0, HERE)
+import disco  # noqa: E402  (the installer's mirror ball)
 
 OUT = os.path.join(ROOT, 'macos', 'art')
 os.makedirs(OUT, exist_ok=True)
@@ -113,10 +115,29 @@ def camera(target, dist, ortho, tilt=10):
     bpy.context.scene.camera = o
 
 
+def studio(sc):
+    """Cycles, with a soft pastel studio for the mirrors to reflect: lilac above, pink at the horizon, plum below."""
+    sc.render.engine = 'CYCLES'
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    try:
+        prefs.compute_device_type = 'METAL'; prefs.get_devices()
+        for d in prefs.devices: d.use = True
+        sc.cycles.device = 'GPU'
+    except Exception as e: print('GPU off', e)
+    sc.cycles.samples = int(os.environ.get('SAMPLES', '128')); sc.cycles.use_denoising = True
+    nt = sc.world.node_tree; N = nt.nodes; L = nt.links; bg = N['Background']
+    tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sep.inputs[0])
+    ramp = N.new('ShaderNodeValToRGB'); r = ramp.color_ramp
+    r.elements[0].position = .25; r.elements[0].color = srgb('#7A5AB8'); r.elements[1].position = .85; r.elements[1].color = srgb('#F6EEFF')
+    e = r.elements.new(.52); e.color = srgb('#FF9ED2')
+    e = r.elements.new(.66); e.color = srgb('#B9A0F0')
+    L.new(sep.outputs['Z'], ramp.inputs['Fac']); L.new(ramp.outputs['Color'], bg.inputs['Color'])
+    bg.inputs['Strength'].default_value = .8
+
+
 def app_icon():
-    """The app icon: a glossy bubblegum tile with a fat cream sparkle and a little butter one, on Apple's icon grid."""
-    sc = fresh()
-    sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = .45
+    """The app icon: a glossy bubblegum tile with a mirror ball sat in the middle of it, on Apple's icon grid."""
+    sc = fresh(); studio(sc)
     me = bpy.data.meshes.new('Tile')
     import bmesh
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bm.to_mesh(me); bm.free()
@@ -128,24 +149,23 @@ def app_icon():
     bv = tile.modifiers.new('Round', 'BEVEL'); bv.width = .62; bv.segments = 14; bv.limit_method = 'NONE'
     for p in me.polygons: p.use_smooth = True
     me.materials.append(candy('Tile', ('#FFA2D2', '#FF6FB5'), '#C8408C'))
-    star = sparkle((-.08, -.06, .16), .78, '#FFF8EC')
-    star.data.materials[0] = candy('Star', ('#FFFFFF', '#FFE9D6'), '#5B2E7A', flecks=False)
-    sb = star.modifiers.new('Round', 'BEVEL'); sb.width = .05; sb.segments = 4; sb.limit_method = 'NONE'
-    star.scale = (1, 1, 1.0)
-    small = sparkle((.58, .6, .1), .24, '#FFD86B')
-    sb = small.modifiers.new('Round', 'BEVEL'); sb.width = .025; sb.segments = 3; sb.limit_method = 'NONE'
-    # plum backing under each sparkle, the game's outline
-    for (x, y, r) in [(-.08, -.06, .78), (.58, .6, .24)]:
-        back = sparkle((x, y - .02, .03), r * 1.13, '#3B2858')
-        back.scale = (1, 1, .4)
-        back.data.materials[0] = candy('Back', ('#4A3070', '#3B2858'), '#2A1B45', flecks=False)
+    x, y, r = BALL
+    ball = disco.mirror_ball((x, y, r), r, 36, ('#F4F0FF', '#FFFFFF', '#FFC8EA', '#C8F4FF', '#FFF0C0', '#D8C8FF'))
+    # the poles on the rim, top and bottom, so the bands of mirrors run straight across the ball
+    ball.rotation_euler = (math.radians(-78), math.radians(14), 0)
     light('Key', (-3, -3, 6), 300, '#FFF6EC', 4)
     light('Fill', (3, -2, 3), 60, '#E6D8FF', 4)
     light('Rim', (1, 5, 3), 200, '#FFC2E6', 3)
+    # small coloured lamps for the mirrors to catch
+    for loc, col, pw in (((-2.5, -2, 4), '#FF7CC8', 120), ((2.6, -1.5, 3.5), '#7FE8FF', 110), ((0, -3, 5), '#FFE38A', 90)):
+        light('Glint', loc, pw, col, .4)
     camera((0, -.05, 0), 12, 2.62, 12)
     sc.render.resolution_x = sc.render.resolution_y = 1024
     sc.render.filepath = os.path.join(OUT, 'icon.png')
     bpy.ops.render.render(write_still=True)
 
 
-app_icon()
+BALL = (0, -.17, .76)   # x, y, radius: y is nudged down because the camera tilts, so the ball looks centred
+
+if __name__ == '__main__':
+    app_icon()
