@@ -164,7 +164,10 @@ namespace GB
             }
             // lift the tool aside while aiming a throw
             grip += (right * .25f - up * .25f) * lift;
-            var rot = Quaternion.LookRotation(front, axis); // the head faces Blender -Y, which is Unity +Z: point it forward
+            // the head faces Blender -Y, which is Unity +Z: point it forward. A toothbrush's bristles stick out sideways from the
+            // handle, so it is turned over in the fist: bristles down while carried, and towards the ground while scrubbing.
+            if (def.id == "toothbrush") front = -front;
+            var rot = Quaternion.LookRotation(front, axis);
             tool.transform.SetPositionAndRotation(grip, rot);
             // arms: the right hand at the grip, the left at GripL (hidden on one-handed tools)
             var elbowR = cam.position + cam.right * .36f - cam.up * .7f - cam.forward * .05f;
