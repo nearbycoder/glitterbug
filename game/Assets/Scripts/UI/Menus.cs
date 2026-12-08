@@ -33,7 +33,7 @@ namespace GB
                 In.Hush();
                 return;
             }
-            Sfx.Play("open", .5f);
+            if (!quiet) Sfx.Play("open", .5f);
             switch (s)
             {
                 case "title": Title(); break;
@@ -49,6 +49,27 @@ namespace GB
             }
             Focus();
         }
+        bool quiet;
+        /// Redraws the open screen in place, after a purchase or a tab change: the panel doesn't pop in again or fade, there's no
+        /// sound, and the list stays where it was scrolled, so only the things that changed look different.
+        void Redraw(string keep = null, bool keepScroll = true)
+        {
+            var off = layer.Q<ScrollView>()?.scrollOffset ?? Vector2.zero;
+            quiet = true;
+            try { Open(screen); }
+            finally { quiet = false; }
+            if (keepScroll && layer.Q<ScrollView>() is ScrollView sv)
+            {
+                sv.scrollOffset = off;
+                // once the new list has been laid out, put it back again (the first set can be clamped to an empty list)
+                sv.schedule.Execute(() => sv.scrollOffset = off).StartingIn(0);
+            }
+            if (keep != null && layer.Q(keep) is VisualElement e)
+            {
+                if (keepScroll) { sel?.RemoveFromClassList("sel"); sel = e; sel.AddToClassList("sel"); (sel.userData as Nav)?.hover?.Invoke(); }
+                else Select(e);
+            }
+        }
         public void Close()
         {
             string was = screen;
@@ -57,10 +78,10 @@ namespace GB
         }
         VisualElement Panel(string title, string icon, string cls = "")
         {
-            var dim = layer.E("fill dim fadein");
-            var p = layer.E("panel pop " + cls);
+            var dim = layer.E(quiet ? "fill dim" : "fill dim fadein");
+            var p = layer.E((quiet ? "panel " : "panel pop ") + cls);
             // ease in on the next frame so the transition runs
-            p.schedule.Execute(() => { p.RemoveFromClassList("pop"); dim.RemoveFromClassList("fadein"); }).StartingIn(16);
+            if (!quiet) p.schedule.Execute(() => { p.RemoveFromClassList("pop"); dim.RemoveFromClassList("fadein"); }).StartingIn(16);
             Sparkles(dim, 16);
             var h = p.E("phead");
             if (icon != null) h.Ic(icon, "pic");
@@ -98,7 +119,7 @@ namespace GB
         static readonly Color[] Twinkle = { new(1f, .56f, .78f), new(.71f, .63f, 1f), new(.55f, .88f, .78f), new(1f, .84f, .43f), new(1f, .97f, .93f) };
         public static void Sparkles(VisualElement on, int n)
         {
-            var rnd = new System.Random(n * 7919 + on.GetHashCode());
+            var rnd = new System.Random(n * 7919);  // the same every time, so a redrawn screen's sparkles stay put
             for (int i = 0; i < n; i++)
             {
                 var s = on.E("spark");
@@ -297,7 +318,8 @@ namespace GB
                 var t = tabs.B(name, () =>
                 {
                     lockerTab = id;
-                    Open("locker");
+                    Sfx.Play("tick", .5f);
+                    Redraw("tab-" + id, false);
                 }, lockerTab == id ? "tab on" : "tab");
                 t.name = "tab-" + id;
             }
@@ -370,9 +392,7 @@ namespace GB
                     if (buy())
                     {
                         Vfx.Confetti(Player.I.cam.transform.position + Player.I.cam.transform.forward * 2, 20, 3);
-                        Open(screen);
-                        var e = layer.Q(keep);
-                        if (e != null) Select(e);
+                        Redraw(keep);
                     }
                     else Sfx.Play("nope", .6f);
                 });
@@ -522,7 +542,8 @@ namespace GB
                 var t = tabs.B(name, () =>
                 {
                     journalTab = id;
-                    Open("journal");
+                    Sfx.Play("tick", .5f);
+                    Redraw("tab-" + id, false);
                 }, journalTab == id ? "tab on" : "tab");
                 t.name = "tab-" + id;
             }
@@ -710,7 +731,7 @@ namespace GB
                 int i = (Array.IndexOf(tabs, cur) + pg + tabs.Length) % tabs.Length;
                 cur = tabs[i];
                 Sfx.Play("tick", .5f);
-                Open(screen);
+                Redraw(null, false);
                 return;
             }
             if (Mathf.Abs(In.Reel) > .2f && layer.Q<ScrollView>() is ScrollView sv) sv.scrollOffset += new Vector2(0, -In.Reel * 900 * Time.unscaledDeltaTime);
