@@ -38,6 +38,7 @@ jobs:
           - { name: Windows, target: StandaloneWindows64 }
           - { name: Linux, target: StandaloneLinux64 }
           - { name: Web, target: WebGL }
+          - { name: Android, target: Android }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v6
@@ -60,6 +61,13 @@ jobs:
           buildMethod: GB.EditorTools.Builder.${{ matrix.name }}
           versioning: None
           allowDirtyBuild: true
+          # Android only. Phones install an update only when it is signed with the same key as the copy they have, so use
+          # the release keystore (README: "Android"). Without these secrets the APK is signed with a throwaway debug key.
+          androidKeystoreName: glitterbug.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: glitterbug
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
       - name: Pack
         run: |
           sudo chown -R "$USER" Builds && cd Builds && rm -rf ./*DoNotShip ./*/*DoNotShip
@@ -98,6 +106,7 @@ jobs:
               rm -rf AppDir runtime-x86_64 payload.squashfs
               ;;
             Web) (cd Web && zip -qr ../Glitterbug-Web.zip .) ;;
+            Android) cp Android/Glitterbug.apk Glitterbug-Android.apk ;;
           esac
       - uses: actions/upload-artifact@v7
         with:
@@ -120,5 +129,5 @@ jobs:
           gh release view "${release[@]}" >/dev/null || gh release create "${release[@]}" --verify-tag --draft --generate-notes
           # A release that is already out was built by hand, with the soundtrack. Leave it alone.
           if [[ $(gh release view "${release[@]}" --json isDraft -q .isDraft) == true ]]; then
-            gh release upload "${release[@]}" --clobber Glitterbug-Mac-unsigned.tar Glitterbug-Windows.zip Glitterbug-Linux.tar.gz Glitterbug-x86_64.AppImage Glitterbug-Web.zip
+            gh release upload "${release[@]}" --clobber Glitterbug-Mac-unsigned.tar Glitterbug-Windows.zip Glitterbug-Linux.tar.gz Glitterbug-x86_64.AppImage Glitterbug-Web.zip Glitterbug-Android.apk
           fi

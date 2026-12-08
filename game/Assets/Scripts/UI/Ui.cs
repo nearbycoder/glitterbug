@@ -104,10 +104,25 @@ namespace GB
             float w = Screen.width, h = Screen.height;
             bool phone = In.Device == Device.Touch && Screen.dpi > 0 && Mathf.Min(w, h) / Screen.dpi < 4.6f;
             float k = Mathf.Clamp(Settings.Ui, .8f, 1.3f) * (phone ? 1.3f : 1);
+            root.On("phone", phone); // a phone's canvas is a third shorter, so some screens pack tighter
             ps.referenceResolution = new Vector2Int(Mathf.RoundToInt(1920 / k), Mathf.RoundToInt(1080 / k));
             ps.screenMatchMode = PanelScreenMatchMode.Shrink; // the whole 16:9 canvas always fits, on ultrawide and 4:3 alike
             fitted = new Vector2(w, h);
+            safe = Screen.safeArea;
+            // The game draws under a phone's camera hole and rounded corners, but keeps the HUD clear of them. The same margin
+            // goes on both sides, so the crosshair stays in the middle of the picture.
+            if (hud != null)
+            {
+                float s = Mathf.Min(w / ps.referenceResolution.x, h / ps.referenceResolution.y);
+                float x = Mathf.Max(safe.xMin, w - safe.xMax) / s, y = Mathf.Max(safe.yMin, h - safe.yMax) / s;
+                hud.style.left = hud.style.right = x;
+                hud.style.top = hud.style.bottom = y;
+                topshade.style.left = topshade.style.right = -x; // the shading still reaches the screen's edges
+                topshade.style.top = -y;
+            }
         }
+        Rect safe;
+        VisualElement topshade;
         /// A label whose [NAMES] become pictures of the right buttons and follow the controller.
         Label Token(VisualElement p, string t, string c)
         {
@@ -121,7 +136,8 @@ namespace GB
         void BuildHud()
         {
             hud = root.E("fill hud");
-            hud.E("topshade");
+            fitted = default; // fits it to the screen's safe area next frame
+            topshade = hud.E("topshade");
             pops = hud.E("fill");
             markers = hud.E("fill");
             cross = hud.E("cross");
@@ -338,7 +354,7 @@ namespace GB
         // ================= every frame =================
         void Update()
         {
-            if (new Vector2(Screen.width, Screen.height) != fitted) Fit();
+            if (new Vector2(Screen.width, Screen.height) != fitted || Screen.safeArea != safe) Fit();
             if (screen != null || !Game.I || !Game.I.playing) MenuInput();
             else GameInput();
             if (Game.I && Game.I.playing) Tick(Time.unscaledDeltaTime);

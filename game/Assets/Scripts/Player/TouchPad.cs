@@ -88,7 +88,11 @@ namespace GB
                 else if (ph == TouchPhase.Moved || ph == TouchPhase.Stationary)
                     Drag(id, p);
                 else if (ph == TouchPhase.Ended || ph == TouchPhase.Canceled)
+                {
+                    // a tap quicker than a frame never shows as Began: it still presses what it landed on
+                    if (ph == TouchPhase.Ended && !fingers.ContainsKey(id) && t.press.wasReleasedThisFrame) Begin(id, p);
                     End(id, p, ph == TouchPhase.Ended);
+                }
             }
         }
         Vector2 ToPanel(Vector2 p) => RuntimePanelUtils.ScreenToPanel(pad.panel, new Vector2(p.x, Screen.height - p.y));

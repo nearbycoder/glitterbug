@@ -149,7 +149,7 @@ if not os.path.isdir(f'{PH}/package'):
     os.makedirs(PH, exist_ok=True)
     subprocess.run(['npm', 'pack', '@phosphor-icons/core@2.1.1', '--pack-destination', PH], check=True, cwd=PH)
     subprocess.run(['tar', 'xzf', 'phosphor-icons-core-2.1.1.tgz'], check=True, cwd=PH)
-ICONS = ['play', 'apple-logo', 'windows-logo', 'linux-logo', 'download-simple', 'broom', 'package', 'rocket-launch', 'shopping-bag',
+ICONS = ['play', 'apple-logo', 'windows-logo', 'linux-logo', 'android-logo', 'download-simple', 'broom', 'package', 'rocket-launch', 'shopping-bag',
          'rabbit', 'bug', 'sun', 'funnel', 'diamond', 'truck', 'steering-wheel', 'balloon', 'cards', 'medal', 'disco-ball', 'keyboard',
          'game-controller', 'hand-tap', 'sparkle', 'star-four', 'github-logo', 'x', 'caret-left', 'caret-right', 'eye', 'moon-stars',
          'confetti', 'heart', 'plus', 'flower', 'map-trifold']

@@ -144,7 +144,30 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .hint { flex-direction: row; align-items: center; margin-top: 6px; background-color: var(--plum-soft); border-radius: 16px; padding: 4px 14px 5px 10px; }
 .hint .ti { width: 22px; height: 22px; margin-right: 8px; -unity-background-image-tint-color: var(--lilac); }
 .hint Label { font-size: 18px; color: var(--cream); margin-right: 8px; }
-.touch .keys { display: none; }
+/* on a touch screen the corner hints become buttons under the job card */
+.touch .keys { left: 30px; top: 200px; right: auto; bottom: auto; flex-direction: row; align-items: center; }
+.touch .hint { margin: 0 12px 0 0; padding: 10px 20px 12px 14px; border-radius: 24px; border-width: 3px; border-color: rgba(255, 247, 236, 0.35); }
+.touch .hint .pic { display: none; }
+.touch .hint .ti { width: 30px; height: 30px; }
+.touch .hint Label { font-size: 21px; margin-right: 0; }
+
+/* on-screen controls (TouchPad.cs): the left thumb walks wherever it lands, the right thumb has the buttons. Their colours
+   match the pictures M.O.P. uses for them. */
+.touchpad { }
+.tbtn { position: absolute; width: 118px; height: 118px; border-radius: 59px; border-width: 5px; border-color: var(--cream); background-color: #3b2b5c; align-items: center; justify-content: center; opacity: 0.88; transition: scale 90ms; }
+.tbtn > .icon { width: 54px; height: 54px; }
+.tbtn.big { width: 172px; height: 172px; border-radius: 86px; }
+.tbtn.big > .icon { width: 82px; height: 82px; }
+.tbtn.small { width: 94px; height: 94px; border-radius: 47px; }
+.tbtn.small > .icon { width: 42px; height: 42px; }
+.tbtn.on { scale: 0.9 0.9; opacity: 1; border-color: var(--butter); }
+.t-fire { right: 56px; bottom: 64px; background-color: #e4483a; }
+.t-jump { right: 250px; bottom: 34px; }
+.t-alt { right: 76px; bottom: 262px; background-color: #7b4ec7; }
+.t-use { right: 240px; bottom: 192px; background-color: #1f8f62; }
+.t-throw { right: 216px; bottom: 336px; }
+.stick { position: absolute; width: 190px; height: 190px; border-radius: 95px; border-width: 4px; border-color: rgba(255, 247, 236, 0.75); background-color: rgba(59, 40, 88, 0.28); }
+.knob { position: absolute; left: 47px; top: 47px; width: 88px; height: 88px; border-radius: 44px; border-width: 4px; border-color: var(--plum); background-color: var(--cream); }
 .flash { opacity: 0; transition: opacity 400ms; }
 
 .payout { position: absolute; font-size: 30px; color: var(--butter); translate: -50% -50%; -unity-text-outline-width: 1.5px; -unity-text-outline-color: var(--plum); text-shadow: 0 3px 0 var(--plum); }
@@ -281,6 +304,11 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .tag { font-size: 30px; color: var(--cream); margin: 10px 0 34px 6px; text-shadow: 0 3px 0 rgba(59, 40, 88, 0.8); }
 .tbtns { width: 460px; }
 .fine { position: absolute; left: 130px; bottom: 30px; font-size: 16px; color: var(--cream2); opacity: 0.7; }
+.phone .title { padding-left: 90px; }
+.phone .l1 { font-size: 104px; margin-bottom: -36px; }
+.phone .l2 { font-size: 132px; margin-left: 96px; }
+.phone .tag { font-size: 26px; margin: 6px 0 18px 4px; }
+.phone .fine { left: auto; right: 40px; bottom: 16px; -unity-text-align: middle-right; }
 
 /* map */
 .mapui { position: absolute; left: 0; right: 0; top: 30px; bottom: 30px; align-items: center; justify-content: flex-start; }

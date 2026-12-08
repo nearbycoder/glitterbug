@@ -10,7 +10,7 @@ using UnityEngine;
 namespace GB.EditorTools
 {
     /// Builds the game for every platform. From the command line:
-    /// Unity -batchmode -quit -projectPath game -executeMethod GB.EditorTools.Builder.Mac   (or Windows, Linux, Web)
+    /// Unity -batchmode -quit -projectPath game -executeMethod GB.EditorTools.Builder.Mac   (or Windows, Linux, Web, Android)
     public static class Builder
     {
         const string Scene = "Assets/Scenes/Game.unity";
@@ -78,6 +78,59 @@ namespace GB.EditorTools
             ps.FindProperty("adjustIOSFPSUsingThermalState").boolValue = false;
             ps.ApplyModifiedPropertiesWithoutUndo();
             Player(BuildTarget.iOS, sim ? "iOS-Simulator" : "iOS");
+        }
+
+        /// Makes Builds/Android/Glitterbug.apk for sideloading. Signed with GB_KEYSTORE (password GB_KEYSTORE_PASS, alias
+        /// GB_KEY_ALIAS or "glitterbug", or GameCI's ANDROID_KEYSTORE_* names) when set, otherwise with the debug key.
+        /// Phones only install an update signed with the same key, so keep the release keystore safe. GB_BUILD is the
+        /// version code; raise it for every new APK.
+        [MenuItem("Glitterbug/Build/Android")]
+        public static void Android()
+        {
+            var android = NamedBuildTarget.Android;
+            PlayerSettings.SetApplicationIdentifier(android, "com.nearbycoder.glitterbug");
+            PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.bundleVersionCode = int.TryParse(Environment.GetEnvironmentVariable("GB_BUILD"), out int code) ? code : 1;
+            EditorUserBuildSettings.buildAppBundle = false;
+            EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
+            // Fills the whole screen, camera hole and all: the HUD keeps itself clear of it (Ui.Fit). Turned off, Android 15
+            // and later also keep the status bar on screen.
+            PlayerSettings.Android.renderOutsideSafeArea = true;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
+
+            // Made by art/android/icons.py. The launcher crops the two-layer icon to the phone's own shape.
+            Texture2D Art(string n) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/Android/{n}.png");
+            Texture2D back = Art("IconBack"), fore = Art("IconFore"), round = Art("IconRound"),
+                      legacy = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/AppIcon.png");
+            foreach (var kind in PlayerSettings.GetSupportedIconKinds(android))
+            {
+                var icons = PlayerSettings.GetPlatformIcons(android, kind);
+                foreach (var icon in icons)
+                    if (icon.maxLayerCount > 1) icon.SetTextures(back, fore);
+                    else icon.SetTextures(kind.ToString().Contains("Round") ? round : legacy);
+                PlayerSettings.SetPlatformIcons(android, kind, icons);
+            }
+
+            string Env(string a, string b) => Environment.GetEnvironmentVariable(a) is { Length: > 0 } v ? v : Environment.GetEnvironmentVariable(b);
+            string keystore = Env("GB_KEYSTORE", "ANDROID_KEYSTORE_NAME");
+            bool signed = !string.IsNullOrEmpty(keystore) && File.Exists(keystore);
+            PlayerSettings.Android.useCustomKeystore = signed;
+            if (signed)
+            {
+                PlayerSettings.Android.keystoreName = keystore;
+                PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass =
+                    Env("GB_KEYSTORE_PASS", "ANDROID_KEYSTORE_PASS");
+                PlayerSettings.Android.keyaliasName = Env("GB_KEY_ALIAS", "ANDROID_KEYALIAS_NAME") ?? "glitterbug";
+            }
+            else Debug.LogWarning("GB Android: no keystore, so the APK is signed with the debug key");
+            Player(BuildTarget.Android, "Android/Glitterbug.apk");
+            // The keystore's path is personal: don't leave it in the project settings.
+            PlayerSettings.Android.useCustomKeystore = false;
+            PlayerSettings.Android.keystoreName = PlayerSettings.Android.keyaliasName = "";
+            AssetDatabase.SaveAssets();
         }
 
 #if UNITY_IOS

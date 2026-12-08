@@ -4,6 +4,7 @@ game/[Tt]emp/
 game/[Oo]bj/
 game/[Ll]ogs/
 game/[Uu]ser[Ss]ettings/
+game/.utmp/
 game/*.csproj
 game/*.sln
 game/*.slnx

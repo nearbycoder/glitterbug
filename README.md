@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://nearbycoder.github.io/glitterbug/play/"><b>▶ Play free in your browser</b></a> ·
-  <a href="https://github.com/nearbycoder/glitterbug/releases/latest"><b>Download for Mac, Windows &amp; Linux</b></a> ·
+  <a href="https://github.com/nearbycoder/glitterbug/releases/latest"><b>Download for Mac, Windows, Linux &amp; Android</b></a> ·
   <a href="https://nearbycoder.github.io/glitterbug/">Website</a>
 </p>
 
@@ -72,7 +72,7 @@ Touch: left thumb walks, right thumb looks, the buttons sit under your right thu
 
 ### Releases (GitHub Actions)
 
-`.github/workflows/build.yml` builds Mac, Windows, Linux and Web with GameCI when you push a `v*` tag and puts them in a draft
+`.github/workflows/build.yml` builds Mac, Windows, Linux, Web and Android with GameCI when you push a `v*` tag and puts them in a draft
 release. It needs the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`
 ([how to get them](https://game.ci/docs/github/activation)). Publishing the release runs `.github/workflows/site.yml`, which
 deploys `site/` to GitHub Pages with the web build in `play/` and `trailer.mp4` from the release.
@@ -93,6 +93,21 @@ It signs every piece of native code from the inside out with the hardened runtim
 notarizes that too. `--keychain-profile` is the Apple sign-in you saved with `xcrun notarytool store-credentials`. The window's
 backdrop is rendered by `art/installer/disco.py` and the app icon by `art/installer/icon.py` (both Blender 5.3 with Cycles; the icon reuses the backdrop's mirror ball).
 
+### Android
+
+`GB.EditorTools.Builder.Android` makes `Builds/Android/Glitterbug.apk` (64-bit ARM, Android 7.1 or later) for sideloading. Unity's
+Android module brings its own SDK, NDK and JDK. Phones only install an update over an old copy when both are signed with the same
+key, so sign every release with the same keystore and keep it backed up:
+
+```sh
+GB_KEYSTORE=/path/to/glitterbug.keystore GB_KEYSTORE_PASS=... GB_BUILD=2 \
+  Unity -batchmode -nographics -quit -projectPath game -buildTarget Android -executeMethod GB.EditorTools.Builder.Android
+```
+
+`GB_BUILD` is the version code: raise it for every APK you publish. In GitHub Actions, add the keystore as the secrets
+`ANDROID_KEYSTORE_BASE64` (`base64 -i glitterbug.keystore`) and `ANDROID_KEYSTORE_PASS`; without them the APK is signed with a
+throwaway debug key that can't update the one people already have. The launcher icons come from `art/android/icons.py`.
+
 ## Project layout
 
 ```
@@ -102,6 +117,7 @@ art/audio/         voice, sound effect and music recording scripts
 art/trailer/       the trailer: ElevenLabs voice, music and effects, the edit and the mix
 art/installer/     Blender renders for the Mac installer window and the app icon
 macos/             Mac signing, notarizing, the .dmg installer and the macOS 26 icon (Glitterbug.icon)
+art/android/       the Android launcher icons
 art/ui/            icon and button generators
 art/shots/         screenshots from the game's screenshot tour
 art/site/media.py  makes the website's images, fonts and icon sprite
