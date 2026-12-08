@@ -30,6 +30,28 @@ namespace GB
         readonly List<Matrix4x4> m0 = new List<Matrix4x4>(), m1 = new List<Matrix4x4>(), m2 = new List<Matrix4x4>();
         static State S => Game.I.S;
         public const float BunCap = 12, BugCap = 18; // BunCap tuned with tools/sim (was 6)
+        /// How many rings of plots round its hutch a Bunbot cleans (3 rings is 37 plots, about 20 m across).
+        public const int BunReach = 3;
+        /// Dirty plots a Bunbot on this plot could reach: shown while placing a hutch.
+        public static int DirtyInReach(int plot)
+        {
+            var P = Planet.I;
+            var seen = new HashSet<int> { plot };
+            var ring = new List<int> { plot };
+            int n = 0;
+            for (int r = 0; r <= BunReach; r++)
+            {
+                var next = new List<int>();
+                foreach (var i in ring)
+                {
+                    if (!Glitter.I.clean[i] && Net.I.occ[i] == -1) n++;
+                    foreach (var k in P.nb[i])
+                        if (seen.Add(k)) next.Add(k);
+                }
+                ring = next;
+            }
+            return n;
+        }
 
         void Awake() => I = this;
         void Start()
@@ -177,7 +199,7 @@ namespace GB
                     b.t -= dt;
                     if (b.t > 0) break;
                     b.t = 1.5f;
-                    int p = NearDirty(b.home.p.plot, 2, true);
+                    int p = NearDirty(b.home.p.plot, BunReach, true);
                     if (p >= 0)
                     {
                         b.plot = p;
@@ -185,6 +207,8 @@ namespace GB
                         Mow(b, p, .5f);
                         b.state = Do.Go;
                     }
+                    // nothing left in reach: say so once, or players think Bunbots are broken
+                    else if (Glitter.I.Cleaned < Glitter.I.Count) Talk.Event("bun_dry");
                     break;
                 case Do.Go:
                     if (b.path.Count == 0 || Walk(b, b.path[0], spd, dt, false)) b.state = Do.Mow;

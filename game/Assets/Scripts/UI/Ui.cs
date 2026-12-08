@@ -405,7 +405,14 @@ namespace GB
             if (Build.I && Build.I.aimPlot >= 0 && Tools.I.Def.build && pt == null)
             {
                 var d = Build.I.Def;
-                pt = Build.I.why == null ? $"[FIRE] Build {d.name}  <b>{Num.Money(d.cost)}</b>   [SIG] Choose" :
+                // a hutch says how much its Bunbot would have to clean here
+                string reach = "";
+                if (d.id == "hutch" && Build.I.why == null)
+                {
+                    int n = Bots.DirtyInReach(Build.I.aimPlot);
+                    reach = n == 0 ? "   <b>No glitter in reach!</b>" : $"   {n} dirty plot{(n == 1 ? "" : "s")} in reach";
+                }
+                pt = Build.I.why == null ? $"[FIRE] Build {d.name}  <b>{Num.Money(d.cost)}</b>{reach}   [SIG] Choose" :
                      Build.I.why == "pick" ? null : $"{Build.I.why}   [SIG] Choose";
             }
             else if (Tools.I.Def.build && pt == null) pt = "[SIG] Choose a building";

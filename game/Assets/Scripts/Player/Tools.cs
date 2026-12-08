@@ -135,7 +135,11 @@ namespace GB
             fullMsgT = 4;
             fullFlash = true;
             Sfx.Play("full", .7f);
-            if (!RackFull) Game.Say(S.Get("packed") < 3 ? "Bin's full! Pack it into a jar with [SIG]." : "Full. Pack it! [SIG]", 3, "point");
+            // the bin flashes and chimes every time; M.O.P. only nags until you've got the hang of packing
+            if (!RackFull)
+            {
+                if (S.Get("packed") < 10) Game.Say(S.Get("packed") < 3 ? "Bin's full! Pack it into a jar with [SIG]." : "Full. Pack it! [SIG]", 3, "point");
+            }
             else
             {
                 int other = BestOther();

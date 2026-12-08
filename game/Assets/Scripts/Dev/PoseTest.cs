@@ -23,6 +23,7 @@ namespace GB
             Directory.CreateDirectory(dir);
             Game.TestDir = Path.Combine(dir, "save");
             Application.runInBackground = true;  // keep playing when the window isn't in front
+            AudioListener.volume = 0;  // test runs are silent
             var g = new GameObject("PoseTest");
             DontDestroyOnLoad(g);
             g.AddComponent<PoseTest>().dir = dir;

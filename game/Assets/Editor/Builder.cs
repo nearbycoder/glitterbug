@@ -127,6 +127,27 @@ namespace GB.EditorTools
             Debug.Log(
                 $"GB BUILD {target} {r.summary.result} {r.summary.totalSize / 1000000}MB errors {r.summary.totalErrors} time {r.summary.totalTime}");
             if (r.summary.result != BuildResult.Succeeded && Application.isBatchMode) EditorApplication.Exit(3);
+            if (target == BuildTarget.StandaloneOSX && r.summary.result == BuildResult.Succeeded) MacIcon(path);
+        }
+
+        /// Unity only knows plain .icns icons, which macOS 26 and later shrink onto a grey tile, so every Mac build gets the
+        /// full-size one from macos/icon.sh (needs Xcode 26+).
+        static void MacIcon(string app)
+        {
+            var script = Path.GetFullPath(Path.Combine(Application.dataPath, "../../macos/icon.sh"));
+            try
+            {
+                var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("/bin/bash", $"\"{script}\" \"{app}\"")
+                                                         { UseShellExecute = false, RedirectStandardError = true });
+                string err = p.StandardError.ReadToEnd();
+                p.WaitForExit();
+                if (p.ExitCode != 0) Debug.LogWarning("GB macOS icon failed: " + err);
+                else Debug.Log("GB macOS icon added");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("GB macOS icon skipped: " + e.Message);
+            }
         }
 
         /// These are only ever found by name while the game runs, so Unity can't tell they are needed.

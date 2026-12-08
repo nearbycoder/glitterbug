@@ -206,7 +206,7 @@ def load() -> Content:
     k["BugCap"] = _find(B, r"BugCap = ([\d.]+)", br)
     k["bun_speed"] = _find(B, r"float spd = ([\d.]+)f \* S\.BunSpeed", br)
     k["bun_mow_mult"] = _find(B, r"Walk\(b, b\.path\[b\.step\], spd \* ([\d.]+)f, dt, false\)\) b\.step\+\+;\s*$", br)
-    k["bun_rings"] = _find(B, r"NearDirty\(b\.home\.p\.plot, (\d+), true\)", br)
+    k["bun_rings"] = _find(B, r"public const int BunReach = (\d+);", br)
     k["bun_lane"] = _find(B, r"Mow\(b, p, ([\d.]+)f\);\s*$", br)
     k["bun_idle"] = _find(B, r"b\.t = ([\d.]+)f;\s*$", br)
     k["bug_speed"] = _find(B, r"float spd = ([\d.]+)f \* S\.BugSpeed", br)

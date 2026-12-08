@@ -59,6 +59,9 @@ Touch: left thumb walks, right thumb looks, the buttons sit under your right thu
   They export FBX straight into `game/Assets/Art/Models/`. See `art/blender/BRIEF.md`.
 - **Economy:** `tools/sim` plays the whole game offline to check the pacing: `cd tools/sim && uv run run.py --seeds 5`.
   Findings are in `tools/sim/REPORT.md`.
+- **Play-testing:** run a built game with `-playtest <dir> [minutes]` and a bot plays it silently on a throwaway save, writing
+  `events.log`, `problems.log`, `timeline.tsv`, screenshots and `summary.txt` to `<dir>`. `-posetest <dir>` photographs the
+  tools, arms and menus. Keep the window visible and the Mac awake (`caffeinate -di`) or the game pauses.
 - **Audio:** `art/audio/` records voices, sound effects and music with ElevenLabs (needs `ELEVENLABS_API_KEY`). The music is not in
   the repository (`game/Assets/Score/` is ignored), so a fresh clone builds without a soundtrack.
 - **Trailer:** `art/trailer/` makes the trailer end to end. `Film.cs` (in `Assets/Scripts/Dev`) films 26 shots inside the running

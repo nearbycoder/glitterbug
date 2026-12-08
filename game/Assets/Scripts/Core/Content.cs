@@ -119,7 +119,7 @@ namespace GB
         // ---------------- buildings (the Hex Wrench) ----------------
         public static readonly List<BuildDef> Buildings = new List<BuildDef> {
             new BuildDef { id = "hutch", name = "Bunbot Hutch", icon = "rabbit", model = "Hutch", cost = 250, store = 60,
-                           desc = "Home to one Bunbot, who cleans the ring of plots around it. Collect its jar, or link a Launch Pad." },
+                           desc = "Home to one Bunbot, who cleans the plots up to three rings round it: build it beside the glitter. Collect its jar, or link a Launch Pad." },
             new BuildDef { id = "pad", name = "Launch Pad", icon = "rocket", model = "LaunchPad", cost = 400, store = 200,
                            desc = "Fires its network's glitter, sequins and gems to the Party Planet every few seconds." },
             new BuildDef { id = "sunflower", name = "Sunflower", icon = "sun", model = "Sunflower", cost = 600, power = 3, needs = "b:pad",
