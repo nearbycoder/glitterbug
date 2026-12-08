@@ -402,6 +402,22 @@ kbd.a { background: #4cbf6b; } kbd.b { background: #e5556a; } kbd.x { background
 .plat.web span { color: var(--plum); }
 .plat.mine { background: var(--butter); }
 .plat.mine span::after { content: ' · for you'; }
+.droiddeck {
+  margin-top: 20px; padding: 24px 26px 22px; background: var(--cream);
+  border: var(--edge); border-bottom-width: 10px; border-radius: var(--r);
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px 28px; align-items: center;
+}
+.droiddeck.mine { background: var(--butter); }
+.dd-title { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.dd-title .i { width: 32px; height: 32px; flex: none; }
+.dd-title h3 { margin: 0; font-size: 26px; }
+.dd-info p { margin: 0; color: var(--plum2); font-size: 16px; }
+.droiddeck code { font: 700 14px ui-monospace, Menlo, monospace; padding: 2px 7px; border-radius: 8px; background: rgba(59, 40, 88, .1); color: var(--plum); }
+.dd-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.dd-btn { padding: 12px 20px 14px; font-size: 18px; }
+.dd-btn.copied { background: var(--mint); color: var(--plum); }
+.dd-alt { padding: 11px 16px 13px; font-size: 16px; background: var(--cream); }
+.dd-note { flex: 1 1 100%; margin: 2px 0 0; font-size: 14px; color: var(--plum2); }
 
 /* ---------------- FAQ ---------------- */
 .qs { max-width: 860px; margin-inline: auto; display: grid; gap: 14px; }
@@ -452,6 +468,7 @@ details p { padding: 0 22px 6px; color: var(--plum2); }
   .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 34px; }
   .loop li::after { display: none; }
   .plats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .droiddeck { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 820px) {
   .hero { padding: 96px 0 90px; min-height: 0; }

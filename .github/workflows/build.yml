@@ -67,7 +67,36 @@ jobs:
             # Apple only runs signed, notarized apps without a fuss: sign this one with macos/release.sh (see the README)
             Mac) tar -cf Glitterbug-Mac-unsigned.tar Glitterbug.app ;;
             Windows) (cd Windows && zip -qr ../Glitterbug-Windows.zip .) ;;
-            Linux) tar -czf Glitterbug-Linux.tar.gz --transform 's,^Linux,Glitterbug,' Linux ;;
+            Linux)
+              tar -czf Glitterbug-Linux.tar.gz --transform 's,^Linux,Glitterbug,' Linux
+              command -v mksquashfs >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools)
+              rm -rf AppDir && cp -a Linux AppDir
+              chmod +x AppDir/Glitterbug.x86_64
+              printf '%s\n' \
+                '#!/bin/sh' \
+                'HERE="${APPDIR:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}"' \
+                'cd "$HERE" || exit 1' \
+                'exec "$HERE/Glitterbug.x86_64" "$@"' \
+                > AppDir/AppRun
+              chmod +x AppDir/AppRun
+              printf '%s\n' \
+                '[Desktop Entry]' \
+                'Type=Application' \
+                'Name=GLITTERBUG' \
+                'Comment=Sweep a whole pastel planet clean of glitter, build robots, and make it shine.' \
+                'Exec=Glitterbug.x86_64' \
+                'Icon=glitterbug' \
+                'Categories=Game;' \
+                'Terminal=false' \
+                > AppDir/glitterbug.desktop
+              cp ../site/img/icon-512.png AppDir/glitterbug.png
+              cp ../site/img/icon-512.png AppDir/.DirIcon
+              curl -fsSL -o runtime-x86_64 https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
+              mksquashfs AppDir payload.squashfs -root-owned -noappend -no-xattrs -comp gzip -b 131072 -quiet
+              cat runtime-x86_64 payload.squashfs > Glitterbug-x86_64.AppImage
+              chmod +x Glitterbug-x86_64.AppImage
+              rm -rf AppDir runtime-x86_64 payload.squashfs
+              ;;
             Web) (cd Web && zip -qr ../Glitterbug-Web.zip .) ;;
           esac
       - uses: actions/upload-artifact@v7
@@ -91,5 +120,5 @@ jobs:
           gh release view "${release[@]}" >/dev/null || gh release create "${release[@]}" --verify-tag --draft --generate-notes
           # A release that is already out was built by hand, with the soundtrack. Leave it alone.
           if [[ $(gh release view "${release[@]}" --json isDraft -q .isDraft) == true ]]; then
-            gh release upload "${release[@]}" --clobber Glitterbug-Mac-unsigned.tar Glitterbug-Windows.zip Glitterbug-Linux.tar.gz Glitterbug-Web.zip
+            gh release upload "${release[@]}" --clobber Glitterbug-Mac-unsigned.tar Glitterbug-Windows.zip Glitterbug-Linux.tar.gz Glitterbug-x86_64.AppImage Glitterbug-Web.zip
           fi

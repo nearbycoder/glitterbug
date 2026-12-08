@@ -19,9 +19,31 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 // ---------------- your platform's download is highlighted ----------------
 {
   const ua = navigator.userAgent;
-  const mobile = /Android|iPhone|iPad|iPod/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
-  const os = mobile ? null : /Mac/.test(ua) ? 'mac' : /Win/.test(ua) ? 'win' : /Linux|X11/.test(ua) ? 'linux' : null;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+  const os = /Android/i.test(ua) ? 'android' : ios ? null : /Mac/.test(ua) ? 'mac' : /Win/.test(ua) ? 'win' : /Linux|X11/.test(ua) ? 'linux' : null;
   if (os) $$(`[data-os="${os}"]`).forEach(a => a.classList.add('mine'));
+}
+
+// ---------------- one-tap copy for DroidDeck's Add -> GitHub flow ----------------
+{
+  $$('[data-copy]').forEach(btn => {
+    const label = btn.textContent;
+    btn.addEventListener('click', () => {
+      const text = btn.dataset.copy;
+      const done = () => {
+        btn.textContent = 'Copied ' + text;
+        btn.classList.add('copied');
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => { btn.textContent = label; btn.classList.remove('copied'); }, 2400);
+      };
+      const fallback = () => {
+        const ta = Object.assign(document.createElement('textarea'), { value: text, style: 'position:fixed;opacity:0' });
+        document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch {} ta.remove(); done();
+      };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+  });
 }
 
 // ---------------- confetti in the hero ----------------
